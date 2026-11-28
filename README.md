@@ -37,6 +37,7 @@ Your data stays in your browser:
 - The OpenRouter key stays in `localStorage` and goes only to OpenRouter.
 - The OLX and SVEX logins keep only a session. The app does not keep your password.
 - The proxy sends the marketplace requests. It does not write logs and does not keep request content.
+- The app counts usage anonymously with PostHog (EU): page views, button events, errors, and the model, timing and tool names of each chat turn. It never sends your messages, the AI answers, listings, photos, keys or logins. PostHog keeps no person profile, sets no cookie and records no session.
 - KupujemProdajem blocks Cloudflare. Its requests go through a small relay on the owner's home server. The relay also writes no logs.
 
 The code is open source, so you can check this.

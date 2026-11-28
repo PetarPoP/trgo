@@ -1,3 +1,5 @@
+// AI observability events for PostHog. They carry only metadata: model, timing, tool names and errors.
+// Prompts, answers, photos and tool input or output never leave the browser.
 export type AiCaptureClient = {
 	capture: (event: string, properties?: Record<string, unknown>) => void;
 };
@@ -8,59 +10,39 @@ export type AiObservabilityContext = {
 	traceId: string;
 };
 
-type MessageInput = { role: string; parts: unknown };
-type TextDelta = { type?: unknown; delta?: unknown };
+type Generation = { model: string; provider: string; messageCount: number };
+type TextDelta = { type?: unknown };
 
 const elapsedSeconds = (startedAt: number) => (Date.now() - startedAt) / 1000;
 
 function capture(context: AiObservabilityContext, event: "$ai_generation" | "$ai_span", properties: Record<string, unknown>) {
 	try {
-		context.captureClient.capture(event, properties);
+		context.captureClient.capture(event, { $ai_trace_id: context.traceId, $ai_session_id: context.sessionId, ...properties });
 	} catch {
-		// Analytics must not interrupt an LLM response or a tool invocation.
+		// Analytics must not interrupt an LLM response or a tool call.
 	}
 }
 
-function errorName(error: unknown) {
-	return error instanceof Error ? error.name : "Error";
+const errorProps = (error: unknown) => ({ $ai_is_error: true, $ai_error: error instanceof Error ? error.name : "Error" });
+
+function generationProps({ model, provider, messageCount }: Generation, startedAt: number) {
+	return { $ai_span_name: "marketplace_chat", $ai_model: model, $ai_provider: provider, $ai_stream: true, message_count: messageCount, $ai_latency: elapsedSeconds(startedAt) };
 }
 
-export function observeAiStream<T>(
-	stream: ReadableStream<T>,
-	context: AiObservabilityContext,
-	{
-		messages,
-		model,
-		provider,
-	}: { messages: readonly MessageInput[]; model: string; provider: string },
-) {
+export function observeAiStream<T>(stream: ReadableStream<T>, context: AiObservabilityContext, generation: Generation) {
 	const startedAt = Date.now();
-	const generationId = crypto.randomUUID();
+	const spanId = crypto.randomUUID();
 	let firstTokenAt: number | null = null;
-	let output = "";
-
 	return stream.pipeThrough(
 		new TransformStream<T, T>({
 			transform(chunk, controller) {
-				const delta = chunk as TextDelta;
-				if (delta.type === "text-delta" && typeof delta.delta === "string") {
-					firstTokenAt ??= Date.now();
-					output += delta.delta;
-				}
+				if ((chunk as TextDelta).type === "text-delta") firstTokenAt ??= Date.now();
 				controller.enqueue(chunk);
 			},
 			flush() {
 				capture(context, "$ai_generation", {
-					$ai_trace_id: context.traceId,
-					$ai_session_id: context.sessionId,
-					$ai_span_id: generationId,
-					$ai_span_name: "marketplace_chat",
-					$ai_model: model,
-					$ai_provider: provider,
-					$ai_input: messages.map(({ role, parts }) => ({ role, content: parts })),
-					$ai_output_choices: [{ role: "assistant", content: output }],
-					$ai_latency: elapsedSeconds(startedAt),
-					$ai_stream: true,
+					$ai_span_id: spanId,
+					...generationProps(generation, startedAt),
 					...(firstTokenAt && { $ai_time_to_first_token: (firstTokenAt - startedAt) / 1000 }),
 				});
 			},
@@ -68,98 +50,45 @@ export function observeAiStream<T>(
 	);
 }
 
-export function captureAiGenerationError(
-	context: AiObservabilityContext,
-	{ messages, model, provider, startedAt }: { messages: readonly MessageInput[]; model: string; provider: string; startedAt: number },
-	error: unknown,
-) {
-	capture(context, "$ai_generation", {
-		$ai_trace_id: context.traceId,
-		$ai_session_id: context.sessionId,
-		$ai_span_id: crypto.randomUUID(),
-		$ai_span_name: "marketplace_chat",
-		$ai_model: model,
-		$ai_provider: provider,
-		$ai_input: messages.map(({ role, parts }) => ({ role, content: parts })),
-		$ai_latency: elapsedSeconds(startedAt),
-		$ai_stream: true,
-		$ai_is_error: true,
-		$ai_error: errorName(error),
-	});
+export function captureAiGenerationError(context: AiObservabilityContext, generation: Generation, startedAt: number, error: unknown) {
+	capture(context, "$ai_generation", { $ai_span_id: crypto.randomUUID(), ...generationProps(generation, startedAt), ...errorProps(error) });
 }
 
-export async function observeAiTool<T>(
-	context: AiObservabilityContext | undefined,
-	name: string,
-	input: unknown,
-	operation: () => Promise<T>,
-): Promise<T> {
-	if (!context) return operation();
+function span(context: AiObservabilityContext, name: string) {
 	const startedAt = Date.now();
-	const spanId = crypto.randomUUID();
+	const base = { $ai_span_id: crypto.randomUUID(), $ai_span_name: name, $ai_parent_id: context.traceId };
+	return {
+		ok: () => capture(context, "$ai_span", { ...base, $ai_latency: elapsedSeconds(startedAt) }),
+		fail: (error: unknown) => capture(context, "$ai_span", { ...base, $ai_latency: elapsedSeconds(startedAt), ...errorProps(error) }),
+	};
+}
+
+export async function observeAiTool<T>(context: AiObservabilityContext | undefined, name: string, operation: () => Promise<T>): Promise<T> {
+	if (!context) return operation();
+	const s = span(context, name);
 	try {
 		const output = await operation();
-		capture(context, "$ai_span", {
-			$ai_trace_id: context.traceId,
-			$ai_session_id: context.sessionId,
-			$ai_span_id: spanId,
-			$ai_span_name: name,
-			$ai_parent_id: context.traceId,
-			$ai_input_state: input,
-			$ai_output_state: output,
-			$ai_latency: elapsedSeconds(startedAt),
-		});
+		s.ok();
 		return output;
 	} catch (error) {
-		capture(context, "$ai_span", {
-			$ai_trace_id: context.traceId,
-			$ai_session_id: context.sessionId,
-			$ai_span_id: spanId,
-			$ai_span_name: name,
-			$ai_parent_id: context.traceId,
-			$ai_input_state: input,
-			$ai_latency: elapsedSeconds(startedAt),
-			$ai_is_error: true,
-			$ai_error: errorName(error),
-		});
+		s.fail(error);
 		throw error;
 	}
 }
 
-export async function* observeAiToolStream<T>(
+export async function* observeAiToolStream<Y, T>(
 	context: AiObservabilityContext | undefined,
 	name: string,
-	input: unknown,
-	operation: () => AsyncGenerator<string, T>,
-): AsyncGenerator<string, T> {
+	operation: () => AsyncGenerator<Y, T>,
+): AsyncGenerator<Y, T> {
 	if (!context) return yield* operation();
-	const startedAt = Date.now();
-	const spanId = crypto.randomUUID();
+	const s = span(context, name);
 	try {
 		const output = yield* operation();
-		capture(context, "$ai_span", {
-			$ai_trace_id: context.traceId,
-			$ai_session_id: context.sessionId,
-			$ai_span_id: spanId,
-			$ai_span_name: name,
-			$ai_parent_id: context.traceId,
-			$ai_input_state: input,
-			$ai_output_state: output,
-			$ai_latency: elapsedSeconds(startedAt),
-		});
+		s.ok();
 		return output;
 	} catch (error) {
-		capture(context, "$ai_span", {
-			$ai_trace_id: context.traceId,
-			$ai_session_id: context.sessionId,
-			$ai_span_id: spanId,
-			$ai_span_name: name,
-			$ai_parent_id: context.traceId,
-			$ai_input_state: input,
-			$ai_latency: elapsedSeconds(startedAt),
-			$ai_is_error: true,
-			$ai_error: errorName(error),
-		});
+		s.fail(error);
 		throw error;
 	}
 }

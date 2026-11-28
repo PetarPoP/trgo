@@ -406,6 +406,7 @@ const account: Locale["account"] = {
 		["OLX- und SVEX-Anmeldung", "Wir speichern nur die Sitzung im Browser. Das Passwort speichern wir nie."],
 		["Proxy", "Leitet Anfragen an die Kleinanzeigen-Portale weiter. Er schreibt keine Logs und speichert den Inhalt der Anfragen nicht."],
 		["Gratis-Modus", "Nachrichten gehen über unseren Proxy an den KI-Anbieter. Der Proxy speichert sie nicht und schreibt sie nicht in Logs. Wir zählen nur Anfragen pro Tag, mit einer gehashten IP-Adresse."],
+		["Analyse", "Wir zählen die Nutzung anonym (PostHog, EU). Nachrichten, Anzeigen, Fotos und Schlüssel senden wir nie."],
 		["Open Source", "Du kannst jede Zeile prüfen."],
 	] as [string, string][],
 	sourceCode: "Quellcode",

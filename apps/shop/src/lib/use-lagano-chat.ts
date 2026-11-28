@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createTransport, FREE_MODEL_ID, isFreeModel, type LaganoMessage } from "./agent";
 import { captureAiGenerationError, observeAiStream, type AiCaptureClient } from "./ai-observability";
 import { clearKey, finishLogin, getKey, getModel, setKey, setModel as saveModel } from "./openrouter-auth";
-import { createChatRequestLogger } from "./posthog-logs";
 import { strings } from "./strings";
 import { KEY_CHANGED } from "@/components/shell/key-event";
 
@@ -18,7 +17,7 @@ export function useLaganoChat() {
 	const [authError, setAuthError] = useState<string | null>(null);
 	const posthog = usePostHog();
 	// The history hook replaces this initial ID with its persisted conversation ID during render.
-	const aiSessionId = useRef(crypto.randomUUID());
+	const aiSessionId = useRef<string>(crypto.randomUUID());
 	// The transport is stable, so it reads the latest key, model, and PostHog client from this ref.
 	const latest = useRef({ apiKey, model, posthog });
 	latest.current = { apiKey, model, posthog };
@@ -50,20 +49,12 @@ export function useLaganoChat() {
 				? { captureClient: client as AiCaptureClient, sessionId: aiSessionId.current, traceId: crypto.randomUUID() }
 				: undefined;
 			const startedAt = Date.now();
-			const details = {
-				messages: options.messages as { role: string; parts: unknown }[],
-				model: m,
-				provider: isFreeModel(m) ? "trgo" : "openrouter",
-			};
-			const logger = createChatRequestLogger(client);
-			logger.requestStarted(details.model, details.provider);
+			const generation = { model: m, provider: isFreeModel(m) ? "trgo" : "openrouter", messageCount: options.messages.length };
 			try {
 				const stream = await createTransport(key, m, context).sendMessages(options);
-				logger.streamEstablished(details.model, details.provider);
-				return context ? observeAiStream(stream, context, details) : stream;
+				return context ? observeAiStream(stream, context, generation) : stream;
 			} catch (error) {
-				logger.requestFailed(details.model, details.provider, error);
-				if (context) captureAiGenerationError(context, { ...details, startedAt }, error);
+				if (context) captureAiGenerationError(context, generation, startedAt, error);
 				throw error;
 			}
 		},

@@ -9,6 +9,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export GIT_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo dev)"
 export ALLOWED_ORIGINS="$SHOP_URL,https://trgo.omarzunic.com,https://trgo.omznc.workers.dev"
 export VITE_PROXY_URL="$PROXY_URL"
+# The PostHog project token is public: it is in the browser bundle anyway.
+export VITE_PUBLIC_POSTHOG_HOST="https://eu.i.posthog.com"
+export VITE_PUBLIC_POSTHOG_PROJECT_TOKEN="${VITE_PUBLIC_POSTHOG_PROJECT_TOKEN:-}"
 
 case "${1:-}" in
 proxy) cd "$ROOT/apps/proxy" ;;

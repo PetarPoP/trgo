@@ -408,6 +408,7 @@ const account: Locale["account"] = {
 		["Prijava v OLX in SVEX", "Hranimo samo sejo v brskalniku. Gesla ne hranimo nikjer."],
 		["Posrednik", "Posreduje zahteve do spletnih oglasnikov. Ne piše dnevnikov in ne hrani vsebine zahtev."],
 		["Brezplačni način", "Sporočila gredo prek našega posrednika do ponudnika AI. Posrednik jih ne hrani in jih ne piše v dnevnike. Štejemo samo zahteve na dan, z zgoščenim naslovom IP."],
+		["Analitika", "Uporabo štejemo anonimno (PostHog, EU). Nikoli ne pošiljamo sporočil, oglasov, fotografij ali ključev."],
 		["Odprta koda", "Preveriš lahko vsako vrstico."],
 	],
 	sourceCode: "Izvorna koda",
