@@ -406,6 +406,7 @@ const account: Locale["account"] = {
 		["OLX i SVEX prijava", "Čuvamo samo sesiju u pregledniku. Lozinku ne čuvamo nigdje."],
 		["Proxy", "Prosljeđuje zahtjeve prema oglasnicima. Ne piše zapisnike i ne čuva sadržaj zahtjeva."],
 		["Besplatni način", "Poruke idu preko našeg proxyja do AI pružatelja. Proxy ih ne čuva i ne piše u zapisnike. Brojimo samo zahtjeve po danu, uz hashiranu IP adresu."],
+		["Analitika", "Anonimno brojimo korištenje (PostHog, EU). Ne šaljemo poruke, oglase, fotografije ni ključeve."],
 		["Otvoreni kod", "Svaki redak možeš provjeriti."],
 	],
 	sourceCode: "Izvorni kod",

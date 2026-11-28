@@ -6,36 +6,22 @@ import appCss from "../styles.css?url";
 
 const posthogToken = import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN;
 const posthogHost = import.meta.env.VITE_PUBLIC_POSTHOG_HOST;
-const missingPostHogVariable = !posthogToken
-	? "VITE_PUBLIC_POSTHOG_PROJECT_TOKEN"
-	: !posthogHost
-		? "VITE_PUBLIC_POSTHOG_HOST"
-		: null;
 
+// Analytics is optional: a build without the two variables (a local dev or a fork) runs without PostHog.
+// The options keep the user anonymous: no person profiles, no cookies, no session replay, no page text.
 function PostHogApp({ children }: { children: React.ReactNode }) {
-	if (missingPostHogVariable) {
-		if (import.meta.env.DEV) {
-			const message = `${missingPostHogVariable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missingPostHogVariable} is configured`;
-			if (typeof window === "undefined") {
-				console.warn(message);
-			} else {
-				throw new Error(message);
-			}
-		}
-		return children;
-	}
-
+	if (!posthogToken || !posthogHost) return children;
 	return (
 		<PostHogProvider
 			apiKey={posthogToken}
 			options={{
 				api_host: posthogHost,
+				person_profiles: "never",
+				persistence: "localStorage",
+				disable_session_recording: true,
+				mask_all_text: true,
+				mask_all_element_attributes: true,
 				capture_exceptions: true,
-				debug: import.meta.env.DEV,
-				logs: {
-					serviceName: "trgo-shop-web",
-					environment: import.meta.env.MODE,
-				},
 			}}
 		>
 			{children}

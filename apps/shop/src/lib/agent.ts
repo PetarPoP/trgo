@@ -137,7 +137,7 @@ const makers = {
 		tool({
 			description: `Search used and new listings on ${promptFacts(c.plan.search, c.table).sites}. Prices are in ${c.unit}.`,
 			inputSchema: searchSchema(idsOf(c.plan.search), c.unit),
-			execute: (input, { abortSignal }) => observeAiTool(observability, "search_listings", input, () => searchListings(input, c, abortSignal)),
+			execute: (input, { abortSignal }) => observeAiTool(observability, "search_listings", () => searchListings(input, c, abortSignal)),
 			toModelOutput: ({ output }) => ({ type: "text", value: summarizeSearch(output) }),
 		}),
 	price_check: (c: Ctx, observability?: AiObservabilityContext) =>
@@ -147,7 +147,7 @@ const makers = {
 				"removes accessories, bad prices and outliers, and computes the median and range. Pass only search words.",
 			inputSchema: priceCheckSchema(idsOf(c.plan.priceCheck), c.unit),
 			async *execute(input, { abortSignal }) {
-				return yield* observeAiToolStream(observability, "price_check", input, () =>
+				return yield* observeAiToolStream(observability, "price_check", () =>
 					runPriceCheck(input, clientsOf(c.plan.priceCheck as ProviderId[]), { currency: c.currency, label: c.unit }, abortSignal, c.table),
 				);
 			},
@@ -161,7 +161,7 @@ const makers = {
 			inputSchema: z.object({
 				listings: z.array(z.object({ provider: z.enum(idsOf(c.plan.detail)), id: z.string().min(1).max(64) })).min(1).max(MAX_READ),
 			}),
-			execute: ({ listings }) => observeAiTool(observability, "get_listings", { listings }, () => readListings(listings)),
+			execute: ({ listings }) => observeAiTool(observability, "get_listings", () => readListings(listings)),
 			toModelOutput: ({ output }) => ({ type: "text", value: summarizeRead(output) }),
 		}),
 	create_listing: (c: Ctx, observability?: AiObservabilityContext) => {
@@ -173,7 +173,7 @@ const makers = {
 			inputSchema: createListingSchema(idsOf(c.plan.publish), unit),
 			// Runs only after the user approved the card.
 			async *execute(args) {
-				return yield* observeAiToolStream(observability, "create_listing", args, () => publishListing(args));
+				return yield* observeAiToolStream(observability, "create_listing", () => publishListing(args));
 			},
 		});
 	},
@@ -185,7 +185,7 @@ const makers = {
 				"It cannot change the title, the description or the photos. Tell the user to edit those on the site. " +
 				"Give only the provider, the id, the action and the price. The app checks the listing in the user's account and refuses an id or an action that does not fit.",
 			inputSchema: editSchema(idsOf(c.plan.edit), displayLabel(c.table, c.plan.edit)),
-			execute: (input) => observeAiTool(observability, "edit_my_listing", input, () => editMine(input)),
+			execute: (input) => observeAiTool(observability, "edit_my_listing", () => editMine(input)),
 		}),
 	list_my_listings: (c: Ctx, observability?: AiObservabilityContext) =>
 		tool({
@@ -193,7 +193,7 @@ const makers = {
 				`List the active listings of the user's own accounts on ${promptFacts(c.plan.mine, c.table).sites} (the connected ones). ` +
 				"The user sees all of them as cards. You see a short summary.",
 			inputSchema: z.object({}),
-			execute: (input) => observeAiTool(observability, "list_my_listings", input, () => listMine(c.plan)),
+			execute: () => observeAiTool(observability, "list_my_listings", () => listMine(c.plan)),
 			toModelOutput: ({ output }) => ({ type: "text", value: output.error && !output.listings.length ? output.error : summarizeSearch(output) }),
 		}),
 };
