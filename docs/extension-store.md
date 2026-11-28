@@ -90,8 +90,15 @@ The code is not minified. To build it:
 bun install && bun run --cwd apps/extension build
 ```
 
-The build writes `apps/extension/dist/firefox` and the zip
+The build needs Bun 1.4 (https://bun.sh). It writes
+`apps/extension/dist/firefox` and the zip
 `apps/extension/dist/trgo-firefox-<version>.zip`.
+
+To make the source zip for AMO, run this command in the repository root:
+
+```
+git archive --format=zip -o apps/extension/dist/trgo-source-<version>.zip HEAD
+```
 
 ## What the owner must do by hand
 
