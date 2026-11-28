@@ -1,3 +1,4 @@
+import { usePostHog } from "@posthog/react";
 import { isPartialSelection, PROVIDERS, type ProviderId } from "@lagano/providers";
 import type { FileUIPart } from "ai";
 import { Check, TriangleAlert, WifiOff } from "lucide-react";
@@ -152,6 +153,7 @@ function MessageList({
 export function Chat() {
 	useEffect(applyPageLang, []);
 	const chat = useLaganoChat();
+	const posthog = usePostHog();
 	const { messages, apiKey, status } = chat;
 	const panel = useSidePanel();
 	const sessions = useSessions();
@@ -177,6 +179,7 @@ export function Chat() {
 	const busy = status === "submitted" || status === "streaming";
 	useEffect(() => onSaveFailure(() => setToast({ text: strings.historySaveFailed, warn: true })), []);
 	const history = useHistory(chat, setDocked, withTransition, () => setToast({ text: strings.publishWait, warn: true }));
+	chat.aiSessionId.current = history.chatId;
 	// A stop in the middle of a post would leave a draft, so the stop button waits.
 	const publishing = busy && isPublishing(messages);
 	// "Delete all data" in the settings panel waits for the post too.
@@ -211,6 +214,11 @@ export function Chat() {
 			const tagged = getTaggedListings();
 			const note = tagged.map(taggedNote).join("");
 			chat.sendMessage({ text: text.trim() + photoNote(ids) + note + sourceNote(sources), metadata: { photoIds: ids, tagged: tagged.length ? tagged : undefined } });
+			posthog.capture("chat_message_sent", {
+				attachment_count: ids.length,
+				selected_market_count: sources.length,
+				tagged_listing_count: tagged.length,
+			});
 			clearTaggedListing();
 		});
 	};

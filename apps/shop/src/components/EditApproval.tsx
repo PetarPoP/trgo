@@ -1,3 +1,4 @@
+import { usePostHog } from "@posthog/react";
 import { AlertCircle, Check } from "lucide-react";
 import { useMine } from "@/components/account/use-mine";
 import type { z } from "zod";
@@ -39,6 +40,14 @@ function useCheckedListing(input: Complete) {
 
 function ApprovalBody({ input, onRespond }: { input: Complete; onRespond: (approved: boolean) => void }) {
 	const { item, loading, warning, canApprove } = useCheckedListing(input);
+	const posthog = usePostHog();
+	const respond = (approved: boolean) => {
+		posthog.capture(approved ? "listing_edit_approved" : "listing_edit_cancelled", {
+			operation: input.action,
+			provider: input.provider,
+		});
+		onRespond(approved);
+	};
 	return (
 		<div role="group" aria-label={ta.editApproveTitle} className="solid flex max-w-[460px] flex-col gap-2.5 rounded-[20px] p-4">
 			<strong className="text-[15px]">{ta.editApproveTitle}</strong>
@@ -58,10 +67,10 @@ function ApprovalBody({ input, onRespond }: { input: Complete; onRespond: (appro
 				</p>
 			)}
 			<div className="flex flex-wrap justify-end gap-2">
-				<button type="button" onClick={() => onRespond(false)} className={btn("ghost")}>
+				<button type="button" onClick={() => respond(false)} className={btn("ghost")}>
 					{ta.editReject}
 				</button>
-				<button type="button" disabled={!canApprove} onClick={() => onRespond(true)} className={`${btn("accent")} disabled:opacity-50`}>
+				<button type="button" disabled={!canApprove} onClick={() => respond(true)} className={`${btn("accent")} disabled:opacity-50`}>
 					<Check size={15} aria-hidden /> {ta.editApprove}
 				</button>
 			</div>

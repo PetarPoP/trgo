@@ -1,3 +1,4 @@
+import { usePostHog } from "@posthog/react";
 import { Info } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useSidePanel } from "@/components/shell/side-panel";
@@ -112,6 +113,7 @@ const ACTION = "sell-btn inline-flex h-12 min-h-12 items-center justify-center g
 
 export function ApprovalCard({ input, onRespond }: { input: ListingArgs; onRespond: (approved: boolean) => void }) {
 	const [answered, setAnswered] = useState(false);
+	const posthog = usePostHog();
 	const root = useRef<HTMLElement>(null);
 	// The dialog holds the decision, so focus moves to it when it appears.
 	useEffect(() => root.current?.focus({ preventScroll: true }), []);
@@ -120,6 +122,10 @@ export function ApprovalCard({ input, onRespond }: { input: ListingArgs; onRespo
 		// The action stays enabled, so the user can publish after the login.
 		const missing = approved ? input.providers.find((p) => !getSession(p)) : undefined;
 		if (missing) return requireConnection(missing, strings.needPublish[missing]);
+		posthog.capture(approved ? "listing_publish_approved" : "listing_publish_cancelled", {
+			provider_count: input.providers.length,
+			photo_count: input.photoIds.length,
+		});
 		setAnswered(true);
 		onRespond(approved);
 	};

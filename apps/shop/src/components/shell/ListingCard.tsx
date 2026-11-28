@@ -1,4 +1,5 @@
 import { listingIdFromUrl, PROVIDERS } from "@lagano/providers";
+import { usePostHog } from "@posthog/react";
 import { Check, ImageOff, MapPin } from "lucide-react";
 import { useState } from "react";
 import type { DetailListing } from "@/components/detail/DetailPanel";
@@ -85,6 +86,7 @@ function SelectToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
 export function ListingCard({ card, stagger, view, own = false, late = false }: { card: DetailListing; stagger: number; view: ViewMode; own?: boolean; late?: boolean }) {
 	const [delay] = useState(stagger);
 	const panel = useSidePanel();
+	const posthog = usePostHog();
 	const tagged = useTaggedListings();
 	const id = card.id ?? listingIdFromUrl(card.provider, card.url);
 	const key = taggedKey({ provider: card.provider, id });
@@ -105,7 +107,10 @@ export function ListingCard({ card, stagger, view, own = false, late = false }: 
 			<button
 				type="button"
 				aria-pressed={selected}
-				onClick={() => panel.open({ kind: "detail", listing: card }, { fresh: true })}
+				onClick={() => {
+					posthog.capture("listing_detail_opened", { provider: card.provider, source: own ? "my_listings" : "search_results" });
+					panel.open({ kind: "detail", listing: card }, { fresh: true });
+				}}
 				className={cn(
 					"glass flex w-full gap-2.5 rounded-card p-2 text-left text-fg shadow-none",
 					row ? "items-center pr-4 [&>div:first-child]:w-36 [&>div:first-child]:shrink-0" : "flex-col pb-3.5",
@@ -119,7 +124,10 @@ export function ListingCard({ card, stagger, view, own = false, late = false }: 
 			</button>
 			<SelectToggle
 				on={checked}
-				onToggle={() => toggleTagged({ provider: card.provider, id, title: card.title, priceText: card.price, url: card.url, imageUrl: card.imageUrl, own })}
+				onToggle={() => {
+					posthog.capture("listing_tagged_for_chat", { action: checked ? "removed" : "added", provider: card.provider, source: own ? "my_listings" : "search_results" });
+					toggleTagged({ provider: card.provider, id, title: card.title, priceText: card.price, url: card.url, imageUrl: card.imageUrl, own });
+				}}
 			/>
 		</div>
 	);

@@ -1,4 +1,5 @@
 import { type MineStatus, type MyListing, PROVIDERS, type ProviderId, providersWith } from "@lagano/providers";
+import { usePostHog } from "@posthog/react";
 import { Check, Plus, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { useChatActions } from "@/components/shell/chat-actions";
@@ -135,6 +136,7 @@ function Skeleton() {
 export default function MyListingsPanel() {
 	const { close, requireConnection } = useSidePanel();
 	const { ask } = useChatActions();
+	const posthog = usePostHog();
 	const connected = useSessions();
 	const [on, setOn] = useState(() => Object.fromEntries(MINE.map((p) => [p, true])) as Record<ProviderId, boolean>);
 	const [tab, setTab] = useState(0);
@@ -157,7 +159,10 @@ export default function MyListingsPanel() {
 	}
 	const actions: RowActions = {
 		tag,
-		run: (item, op, price) => void run(item, op, price),
+		run: (item, op, price) => {
+			posthog.capture("listing_management_action_requested", { operation: op, provider: item.provider });
+			void run(item, op, price);
+		},
 		askDelete: setDeleting,
 		continueDraft: (item) => startSell(item.title),
 	};
@@ -212,6 +217,7 @@ export default function MyListingsPanel() {
 					item={deleting}
 					onCancel={() => setDeleting(null)}
 					onConfirm={() => {
+						posthog.capture("listing_management_action_requested", { operation: "delete", provider: deleting.provider });
 						void run(deleting, "delete");
 						setDeleting(null);
 					}}
