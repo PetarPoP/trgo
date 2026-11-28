@@ -80,6 +80,7 @@ function Dot({ provider, on, onOpen }: { provider: Provider; on: boolean; onOpen
 	);
 }
 
+// Only the model key shows here. The marketplace accounts are in Settings and open when an action needs them.
 function StatusChip({ c, onOpen }: { c: Connections; onOpen: (p: Provider) => void }) {
 	return (
 		<div
@@ -87,9 +88,7 @@ function StatusChip({ c, onOpen }: { c: Connections; onOpen: (p: Provider) => vo
 			aria-label={strings.statusLabel}
 			className="chip inline-flex h-10 items-center gap-0.5 rounded-full p-1 text-[13px] font-medium max-sm:hidden"
 		>
-			{CONNECT_TARGETS.map((p) => (
-				<Dot key={p} provider={p} on={c[p]} onOpen={onOpen} />
-			))}
+			<Dot provider="openrouter" on={c.openrouter} onOpen={onOpen} />
 		</div>
 	);
 }

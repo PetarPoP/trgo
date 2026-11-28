@@ -7,7 +7,7 @@ const strings: Locale["strings"] = {
 	mascotName: "Trgo",
 	tagline: "Šta tražimo?",
 	pageTitle: "trgo",
-	pageDescription: "Kupi i prodaj na OLX.ba i SVEX.ba uz pomoć razgovora.",
+	pageDescription: "Kupi i prodaj na oglasnicima u regionu uz pomoć razgovora.",
 	placeholderFollowUp: "Pitaj dalje…",
 	send: "Pošalji",
 	stop: "Zaustavi",
@@ -403,7 +403,7 @@ const account: Locale["account"] = {
 	privacyItems: [
 		["OpenRouter ključ", "U ovom pregledaču (localStorage). Nikad ne ide na naš server."],
 		["OLX i SVEX prijava", "Čuvamo samo sesiju u pregledaču. Lozinku ne čuvamo nigde."],
-		["Proksi", "Prosleđuje zahteve do OLX-a i SVEX-a. Ne piše logove i ne čuva sadržaj zahteva."],
+		["Proksi", "Prosleđuje zahteve do oglasnika. Ne piše logove i ne čuva sadržaj zahteva."],
 		["Besplatni režim", "Poruke idu preko našeg proksija do AI provajdera. Proksi ih ne čuva i ne piše u logove. Brojimo samo zahteve po danu, uz heširanu IP adresu."],
 		["Otvoreni kod", "Svaki red možeš da proveriš."],
 	],

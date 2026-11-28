@@ -2,7 +2,7 @@
 
 # trgo
 
-**Buy and sell on OLX.ba and SVEX.ba with a chat.**
+**Buy and sell on regional marketplaces with a chat.**
 
 [trgo.dev](https://trgo.dev)
 
@@ -10,11 +10,20 @@
 
 </div>
 
-trgo is an AI chat for two Bosnian marketplaces: OLX.ba and SVEX.ba. Tell Trgo, the mascot, what you want. Trgo searches both sites, tells you what an item is worth, and posts your listings.
+trgo is an AI chat for online marketplaces in the region. Tell Trgo, the mascot, what you want. Trgo searches the sites, tells you what an item is worth, and posts your listings on OLX.ba and SVEX.ba.
+
+| Country | Sites |
+| --- | --- |
+| Bosnia and Herzegovina | OLX.ba, SVEX.ba (search, price check, sell) |
+| Serbia | KupujemProdajem |
+| Croatia | Njuškalo (with the extension), Vinted |
+| Slovenia | Bolha, Vinted |
+| Bulgaria | OLX.bg |
+| Austria | willhaben, Vinted |
 
 ## Features
 
-- **Search**: one question searches OLX.ba and SVEX.ba. All results show as cards.
+- **Search**: one question searches all the sites that you select. All results show as cards.
 - **Price check**: Trgo reads hundreds of recent listings and removes accessories, wanted ads and bad prices. Then it shows the usual new and used price.
 - **Sell**: send photos and a few facts. Trgo writes the listing, and you approve it before it goes live.
 - **My listings**: see and edit your own OLX listings in the chat.
@@ -38,7 +47,8 @@ The code is open source, so you can check this.
 | --- | --- |
 | `apps/shop` | The chat app (TanStack Start, React, Tailwind CSS v4) on Cloudflare Workers. |
 | `apps/proxy` | The proxy for the marketplace requests and the free mode. |
-| `packages/providers` | The OLX.ba and SVEX.ba provider code. |
+| `packages/providers` | The code for each marketplace. |
+| `apps/extension` | The optional browser extension. It reads some sites from your own browser. |
 
 ## Run locally
 

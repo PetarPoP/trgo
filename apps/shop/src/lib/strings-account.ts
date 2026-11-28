@@ -86,7 +86,7 @@ const bs = {
 	privacyItems: [
 		["OpenRouter ključ", "U ovom pregledniku (localStorage). Nikad ne ide na naš server."],
 		["OLX i SVEX prijava", "Čuvamo samo sesiju u pregledniku. Lozinku ne čuvamo nigdje."],
-		["Proxy", "Prosljeđuje zahtjeve do OLX-a i SVEX-a. Ne piše logove i ne čuva sadržaj zahtjeva."],
+		["Proxy", "Prosljeđuje zahtjeve do oglasnika. Ne piše logove i ne čuva sadržaj zahtjeva."],
 		["Besplatni način", "Poruke idu preko našeg proxyja do AI pružatelja. Proxy ih ne čuva i ne piše u logove. Brojimo samo zahtjeve po danu, uz heširanu IP adresu."],
 		["Otvoreni kod", "Svaki red možeš provjeriti."],
 	] as [string, string][],
@@ -263,7 +263,7 @@ const en: typeof bs = {
 	privacyItems: [
 		["OpenRouter key", "In this browser (localStorage). It never goes to our server."],
 		["OLX and SVEX sign-in", "We store only the session in the browser. We never store the password."],
-		["Proxy", "Forwards requests to OLX and SVEX. It writes no logs and does not store the request content."],
+		["Proxy", "Forwards requests to the marketplaces. It writes no logs and does not store the request content."],
 		["Free mode", "Messages go through our proxy to the AI provider. The proxy does not store them or write them to logs. We count only requests per day, with a hashed IP address."],
 		["Open source", "You can check every line."],
 	] as [string, string][],

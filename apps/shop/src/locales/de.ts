@@ -7,7 +7,7 @@ const strings: Locale["strings"] = {
 	mascotName: "Trgo",
 	tagline: "Was suchen wir?",
 	pageTitle: "trgo",
-	pageDescription: "Kaufe und verkaufe auf OLX.ba und SVEX.ba im Chat.",
+	pageDescription: "Kaufe und verkaufe auf Kleinanzeigen-Portalen der Region im Chat.",
 	placeholderFollowUp: "Frag weiter…",
 	send: "Senden",
 	stop: "Stopp",
@@ -403,7 +403,7 @@ const account: Locale["account"] = {
 	privacyItems: [
 		["OpenRouter-Schlüssel", "In diesem Browser (localStorage). Er geht nie an unseren Server."],
 		["OLX- und SVEX-Anmeldung", "Wir speichern nur die Sitzung im Browser. Das Passwort speichern wir nie."],
-		["Proxy", "Leitet Anfragen an OLX und SVEX weiter. Er schreibt keine Logs und speichert den Inhalt der Anfragen nicht."],
+		["Proxy", "Leitet Anfragen an die Kleinanzeigen-Portale weiter. Er schreibt keine Logs und speichert den Inhalt der Anfragen nicht."],
 		["Gratis-Modus", "Nachrichten gehen über unseren Proxy an den KI-Anbieter. Der Proxy speichert sie nicht und schreibt sie nicht in Logs. Wir zählen nur Anfragen pro Tag, mit einer gehashten IP-Adresse."],
 		["Open Source", "Du kannst jede Zeile prüfen."],
 	] as [string, string][],
