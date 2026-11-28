@@ -1,4 +1,5 @@
 import { accountIds, isProviderId, PROVIDERS, type ProviderId } from "@lagano/providers";
+import { usePostHog } from "@posthog/react";
 import { ExternalLink, KeyRound, Loader2, Lock, ShieldCheck, TriangleAlert } from "lucide-react";
 import { formatUsd, useCredits, type Credits } from "@/lib/openrouter-credits";
 import { useEffect, useId, useRef, useState } from "react";
@@ -123,6 +124,7 @@ async function checkKey(key: string): Promise<"ok" | "401" | "network"> {
 
 function KeyForm({ onDone, reason }: { onDone: () => void; reason?: string }) {
 	const id = useId();
+	const posthog = usePostHog();
 	const [value, setValue] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
@@ -133,6 +135,7 @@ function KeyForm({ onDone, reason }: { onDone: () => void; reason?: string }) {
 		setBusy(false);
 		if (result === "ok") {
 			saveKey(value);
+			posthog.capture("openrouter_key_connected");
 			onDone();
 		} else setError(result === "401" ? ta.key401 : ta.keyNetwork);
 	}
@@ -151,6 +154,7 @@ function KeyForm({ onDone, reason }: { onDone: () => void; reason?: string }) {
 
 function LoginForm({ provider, onDone, reason }: { provider: ProviderId; onDone: () => void; reason?: string }) {
 	const id = useId();
+	const posthog = usePostHog();
 	const name = PROVIDERS[provider].name;
 	const [username, setUsername] = useState("");
 	const [password, setPassword] = useState("");
@@ -161,6 +165,7 @@ function LoginForm({ provider, onDone, reason }: { provider: ProviderId; onDone:
 		setFailed(false);
 		try {
 			await LOGIN[provider](username, password);
+			posthog.capture("marketplace_account_connected", { provider });
 			onDone();
 		} catch {
 			setFailed(true);
@@ -308,6 +313,7 @@ function creditsLine(masked: string, c: Credits | null) {
 
 export default function ConnectPanel({ provider }: { provider?: ConnectTarget }) {
 	const { close, cue, open } = useSidePanel();
+	const posthog = usePostHog();
 	const root = useRef<HTMLDivElement>(null);
 	useCue(root, cue.n);
 	const reason = cue.reason;
@@ -319,7 +325,16 @@ export default function ConnectPanel({ provider }: { provider?: ConnectTarget })
 	const credits = useCredits(key);
 	const rows: Row[] = [
 		{ id: "openrouter", name: "OpenRouter", on: !!key, detail: key ? creditsLine(maskKey(key), credits) : undefined, connect: () => startLogin(), disconnect: removeKey },
-		...accountIds(PROVIDERS).map((id) => ({ id, name: PROVIDERS[id].name, on: sessions[id], connect: () => open({ kind: "connect", provider: id }), disconnect: () => clearSession(id) })),
+		...accountIds(PROVIDERS).map((id) => ({
+			id,
+			name: PROVIDERS[id].name,
+			on: sessions[id],
+			connect: () => open({ kind: "connect", provider: id }),
+			disconnect: () => {
+				clearSession(id);
+				posthog.capture("marketplace_account_disconnected", { provider: id });
+			},
+		})),
 	];
 	if (isProviderId(provider)) {
 		return (

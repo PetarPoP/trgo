@@ -13,6 +13,7 @@
     "@fontsource-variable/inter": "^5.3.0",
     "@lagano/providers": "workspace:*",
     "@openrouter/ai-sdk-provider": "^3.1.0",
+    "@posthog/react": "1",
     "@tanstack/react-router": "^1.170.0",
     "@tanstack/react-start": "^1.169.0",
     "ai": "^7.0.170",

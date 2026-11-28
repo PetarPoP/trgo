@@ -16,6 +16,7 @@ import { MAX_READ, readListings, summarizeRead } from "./listing-read";
 import { nonEmpty, toolNames, toolProviders, type ToolProviders } from "./tool-gate";
 import { strings } from "./strings";
 import { knownModelName } from "./openrouter-models";
+import { observeAiTool, observeAiToolStream, type AiObservabilityContext } from "./ai-observability";
 
 const DEFAULT_LIMIT = 50;
 const MAX_MINE = 30;
@@ -132,25 +133,27 @@ export async function editMine({ provider, id, action, price }: z.infer<ReturnTy
 
 // One maker for each tool. A maker runs only when the gate says the tool has a provider.
 const makers = {
-	search_listings: (c: Ctx) =>
+	search_listings: (c: Ctx, observability?: AiObservabilityContext) =>
 		tool({
 			description: `Search used and new listings on ${promptFacts(c.plan.search, c.table).sites}. Prices are in ${c.unit}.`,
 			inputSchema: searchSchema(idsOf(c.plan.search), c.unit),
-			execute: (input, { abortSignal }) => searchListings(input, c, abortSignal),
+			execute: (input, { abortSignal }) => observeAiTool(observability, "search_listings", input, () => searchListings(input, c, abortSignal)),
 			toModelOutput: ({ output }) => ({ type: "text", value: summarizeSearch(output) }),
 		}),
-	price_check: (c: Ctx) =>
+	price_check: (c: Ctx, observability?: AiObservabilityContext) =>
 		tool({
 			description:
 				`Show a price card for one item: what it is worth now. The app loads the newest listings from ${promptFacts(c.plan.priceCheck, c.table).sites}, ` +
 				"removes accessories, bad prices and outliers, and computes the median and range. Pass only search words.",
 			inputSchema: priceCheckSchema(idsOf(c.plan.priceCheck), c.unit),
 			async *execute(input, { abortSignal }) {
-				yield* runPriceCheck(input, clientsOf(c.plan.priceCheck as ProviderId[]), { currency: c.currency, label: c.unit }, abortSignal, c.table);
+				return yield* observeAiToolStream(observability, "price_check", input, () =>
+					runPriceCheck(input, clientsOf(c.plan.priceCheck as ProviderId[]), { currency: c.currency, label: c.unit }, abortSignal, c.table),
+				);
 			},
 			toModelOutput: ({ output }) => ({ type: "text", value: summarize(output) }),
 		}),
-	get_listings: (c: Ctx) =>
+	get_listings: (c: Ctx, observability?: AiObservabilityContext) =>
 		tool({
 			description:
 				`Read the full text of up to ${MAX_READ} listings on ${promptFacts(c.plan.detail, c.table).sites}: the description, the attributes and the seller type. ` +
@@ -158,10 +161,10 @@ const makers = {
 			inputSchema: z.object({
 				listings: z.array(z.object({ provider: z.enum(idsOf(c.plan.detail)), id: z.string().min(1).max(64) })).min(1).max(MAX_READ),
 			}),
-			execute: ({ listings }) => readListings(listings),
+			execute: ({ listings }) => observeAiTool(observability, "get_listings", { listings }, () => readListings(listings)),
 			toModelOutput: ({ output }) => ({ type: "text", value: summarizeRead(output) }),
 		}),
-	create_listing: (c: Ctx) => {
+	create_listing: (c: Ctx, observability?: AiObservabilityContext) => {
 		const unit = displayLabel(c.table, c.plan.publish);
 		return tool({
 			description:
@@ -170,11 +173,11 @@ const makers = {
 			inputSchema: createListingSchema(idsOf(c.plan.publish), unit),
 			// Runs only after the user approved the card.
 			async *execute(args) {
-				yield* publishListing(args);
+				return yield* observeAiToolStream(observability, "create_listing", args, () => publishListing(args));
 			},
 		});
 	},
-	edit_my_listing: (c: Ctx) =>
+	edit_my_listing: (c: Ctx, observability?: AiObservabilityContext) =>
 		tool({
 			description:
 				`Change one of the user's OWN listings on ${promptFacts(c.plan.edit, c.table).sitesOr}: set the price, hide, unhide, mark as sold, or refresh. ` +
@@ -182,15 +185,15 @@ const makers = {
 				"It cannot change the title, the description or the photos. Tell the user to edit those on the site. " +
 				"Give only the provider, the id, the action and the price. The app checks the listing in the user's account and refuses an id or an action that does not fit.",
 			inputSchema: editSchema(idsOf(c.plan.edit), displayLabel(c.table, c.plan.edit)),
-			execute: editMine,
+			execute: (input) => observeAiTool(observability, "edit_my_listing", input, () => editMine(input)),
 		}),
-	list_my_listings: (c: Ctx) =>
+	list_my_listings: (c: Ctx, observability?: AiObservabilityContext) =>
 		tool({
 			description:
 				`List the active listings of the user's own accounts on ${promptFacts(c.plan.mine, c.table).sites} (the connected ones). ` +
 				"The user sees all of them as cards. You see a short summary.",
 			inputSchema: z.object({}),
-			execute: () => listMine(c.plan),
+			execute: (input) => observeAiTool(observability, "list_my_listings", input, () => listMine(c.plan)),
 			toModelOutput: ({ output }) => ({ type: "text", value: output.error && !output.listings.length ? output.error : summarizeSearch(output) }),
 		}),
 };
@@ -198,10 +201,10 @@ const makers = {
 type Tools = { [K in keyof typeof makers]: ReturnType<(typeof makers)[K]> };
 
 // The tools for a market selection. A tool whose capability has no provider is left out.
-export function buildTools(selected: readonly string[], table: Table = PROVIDERS): Partial<Tools> {
+export function buildTools(selected: readonly string[], table: Table = PROVIDERS, observability?: AiObservabilityContext): Partial<Tools> {
 	const plan = toolProviders(selected, table);
 	const ctx: Ctx = { plan, table, currency: displayCurrency(table, selected), unit: displayLabel(table, selected) };
-	const entries = toolNames(plan).map((name) => [name, makers[name as keyof Tools](ctx)]);
+	const entries = toolNames(plan).map((name) => [name, makers[name as keyof Tools](ctx, observability)]);
 	return Object.fromEntries(entries) as Partial<Tools>;
 }
 
@@ -252,7 +255,7 @@ export const cardEnds = ({ steps }: { steps: { toolCalls: { toolName: string; in
 };
 
 // Built per send, so the latest key and model are used. Runs only in the browser.
-export function createTransport(apiKey: string | null, model: string) {
+export function createTransport(apiKey: string | null, model: string, observability?: AiObservabilityContext) {
 	const selected = getSelection();
 	// The proxy ignores the placeholder key and any client system prompt. It builds the prompt from trgo.
 	const openrouter = isFreeModel(model)
@@ -262,7 +265,7 @@ export function createTransport(apiKey: string | null, model: string) {
 				headers: { "HTTP-Referer": location.origin, "X-OpenRouter-Title": "trgo" },
 			});
 	// A tool without a provider is left out at run time. The type keeps all five names.
-	const tools = buildTools(selected) as Tools;
+	const tools = buildTools(selected, PROVIDERS, observability) as Tools;
 	const agent = new ToolLoopAgent({
 		model: openrouter(model),
 		instructions: isFreeModel(model) ? undefined : buildSystemPrompt(lang, selected),
