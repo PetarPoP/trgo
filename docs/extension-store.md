@@ -100,5 +100,7 @@ The build writes `apps/extension/dist/firefox` and the zip
 3. Upload `dist/trgo-chrome-<version>.zip` to the Chrome Web Store.
 4. Upload `dist/trgo-firefox-<version>.zip` to AMO, with the source note.
 5. Add screenshots of 1280x800 pixels to both listings.
+   AMO also needs a listing icon: upload `apps/extension/icons/icon-128.png`
+   in Edit Product Page > Images. AMO does not take it from the package.
 6. Paste the text of this file and the privacy policy URL.
 7. Submit both listings for review.
