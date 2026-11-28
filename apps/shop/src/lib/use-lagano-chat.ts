@@ -3,7 +3,7 @@ import { usePostHog } from "@posthog/react";
 import { type ChatTransport, lastAssistantMessageIsCompleteWithApprovalResponses } from "ai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createTransport, FREE_MODEL_ID, isFreeModel, type LaganoMessage } from "./agent";
-import { captureAiGenerationError, observeAiStream, type AiCaptureClient } from "./ai-observability";
+import { captureAiGenerationError, observeAiStream } from "./ai-observability";
 import { clearKey, finishLogin, getKey, getModel, setKey, setModel as saveModel } from "./openrouter-auth";
 import { strings } from "./strings";
 import { KEY_CHANGED } from "@/components/shell/key-event";
@@ -46,7 +46,7 @@ export function useLaganoChat() {
 			const { apiKey: key, model: m, posthog: client } = latest.current;
 			if (!key && !isFreeModel(m)) throw new Error("no-key");
 			const context = client
-				? { captureClient: client as AiCaptureClient, sessionId: aiSessionId.current, traceId: crypto.randomUUID() }
+				? { captureClient: client, sessionId: aiSessionId.current, traceId: crypto.randomUUID() }
 				: undefined;
 			const startedAt = Date.now();
 			const generation = { model: m, provider: isFreeModel(m) ? "trgo" : "openrouter", messageCount: options.messages.length };
