@@ -1,5 +1,5 @@
+import { useAnalytics } from "@/lib/analytics";
 import { accountIds, isProviderId, PROVIDERS, type ProviderId } from "@lagano/providers";
-import { usePostHog } from "@posthog/react";
 import { ExternalLink, KeyRound, Loader2, Lock, ShieldCheck, TriangleAlert } from "lucide-react";
 import { formatUsd, useCredits, type Credits } from "@/lib/openrouter-credits";
 import { useEffect, useId, useRef, useState } from "react";
@@ -124,7 +124,7 @@ async function checkKey(key: string): Promise<"ok" | "401" | "network"> {
 
 function KeyForm({ onDone, reason }: { onDone: () => void; reason?: string }) {
 	const id = useId();
-	const posthog = usePostHog();
+	const posthog = useAnalytics();
 	const [value, setValue] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
@@ -154,7 +154,7 @@ function KeyForm({ onDone, reason }: { onDone: () => void; reason?: string }) {
 
 function LoginForm({ provider, onDone, reason }: { provider: ProviderId; onDone: () => void; reason?: string }) {
 	const id = useId();
-	const posthog = usePostHog();
+	const posthog = useAnalytics();
 	const name = PROVIDERS[provider].name;
 	const [username, setUsername] = useState("");
 	const [password, setPassword] = useState("");
@@ -313,7 +313,7 @@ function creditsLine(masked: string, c: Credits | null) {
 
 export default function ConnectPanel({ provider }: { provider?: ConnectTarget }) {
 	const { close, cue, open } = useSidePanel();
-	const posthog = usePostHog();
+	const posthog = useAnalytics();
 	const root = useRef<HTMLDivElement>(null);
 	useCue(root, cue.n);
 	const reason = cue.reason;

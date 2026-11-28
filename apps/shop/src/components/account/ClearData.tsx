@@ -12,7 +12,8 @@ const HOLD_MS = 1200;
 async function clearAll() {
 	if (clearBlocked()) return;
 	for (const store of [localStorage, sessionStorage]) {
-		for (const key of Object.keys(store)) if (key.startsWith("lagano.")) store.removeItem(key);
+		// "ph_" is the anonymous PostHog id.
+		for (const key of Object.keys(store)) if (key.startsWith("lagano.") || key.startsWith("ph_")) store.removeItem(key);
 	}
 	navigator.vibrate?.(30);
 	await clearHistory().catch(() => {});

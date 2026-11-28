@@ -1,4 +1,4 @@
-import { usePostHog } from "@posthog/react";
+import { useAnalytics } from "@/lib/analytics";
 import { AlertCircle, Check } from "lucide-react";
 import { useMine } from "@/components/account/use-mine";
 import type { z } from "zod";
@@ -40,7 +40,7 @@ function useCheckedListing(input: Complete) {
 
 function ApprovalBody({ input, onRespond }: { input: Complete; onRespond: (approved: boolean) => void }) {
 	const { item, loading, warning, canApprove } = useCheckedListing(input);
-	const posthog = usePostHog();
+	const posthog = useAnalytics();
 	const respond = (approved: boolean) => {
 		posthog.capture(approved ? "listing_edit_approved" : "listing_edit_cancelled", {
 			operation: input.action,

@@ -1,5 +1,5 @@
+import { useAnalytics } from "@/lib/analytics";
 import { type MineStatus, type MyListing, PROVIDERS, type ProviderId, providersWith } from "@lagano/providers";
-import { usePostHog } from "@posthog/react";
 import { Check, Plus, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { useChatActions } from "@/components/shell/chat-actions";
@@ -136,7 +136,7 @@ function Skeleton() {
 export default function MyListingsPanel() {
 	const { close, requireConnection } = useSidePanel();
 	const { ask } = useChatActions();
-	const posthog = usePostHog();
+	const posthog = useAnalytics();
 	const connected = useSessions();
 	const [on, setOn] = useState(() => Object.fromEntries(MINE.map((p) => [p, true])) as Record<ProviderId, boolean>);
 	const [tab, setTab] = useState(0);

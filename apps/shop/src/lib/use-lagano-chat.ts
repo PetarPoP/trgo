@@ -1,9 +1,9 @@
 import { useChat } from "@ai-sdk/react";
-import { usePostHog } from "@posthog/react";
 import { type ChatTransport, lastAssistantMessageIsCompleteWithApprovalResponses } from "ai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createTransport, FREE_MODEL_ID, isFreeModel, type LaganoMessage } from "./agent";
 import { captureAiGenerationError, observeAiStream } from "./ai-observability";
+import { analyticsOn, useAnalytics } from "./analytics";
 import { clearKey, finishLogin, getKey, getModel, setKey, setModel as saveModel } from "./openrouter-auth";
 import { strings } from "./strings";
 import { KEY_CHANGED } from "@/components/shell/key-event";
@@ -15,8 +15,8 @@ export function useLaganoChat() {
 	const [apiKey, setApiKey] = useState<string | null>(null);
 	const [model, setModelState] = useState<string>(FREE_MODEL_ID);
 	const [authError, setAuthError] = useState<string | null>(null);
-	const posthog = usePostHog();
-	// The history hook replaces this initial ID with its persisted conversation ID during render.
+	const posthog = useAnalytics();
+	// One random id for each page load. The saved chat id would link visits on different days.
 	const aiSessionId = useRef<string>(crypto.randomUUID());
 	// The transport is stable, so it reads the latest key, model, and PostHog client from this ref.
 	const latest = useRef({ apiKey, model, posthog });
@@ -45,9 +45,7 @@ export function useLaganoChat() {
 		sendMessages: async (options) => {
 			const { apiKey: key, model: m, posthog: client } = latest.current;
 			if (!key && !isFreeModel(m)) throw new Error("no-key");
-			const context = client
-				? { captureClient: client, sessionId: aiSessionId.current, traceId: crypto.randomUUID() }
-				: undefined;
+			const context = analyticsOn ? { captureClient: client, sessionId: aiSessionId.current, traceId: crypto.randomUUID() } : undefined;
 			const startedAt = Date.now();
 			const generation = { model: m, provider: isFreeModel(m) ? "trgo" : "openrouter", messageCount: options.messages.length };
 			try {
@@ -78,5 +76,5 @@ export function useLaganoChat() {
 
 	// Free mode works without a key.
 	const ready = !!apiKey || isFreeModel(model);
-	return { ...chat, aiSessionId, apiKey, ready, model, setModel, connect, disconnect, errorText: authError ?? describeError(chat.error) };
+	return { ...chat, apiKey, ready, model, setModel, connect, disconnect, errorText: authError ?? describeError(chat.error) };
 }
