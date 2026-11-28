@@ -15,7 +15,8 @@ export function useAnalytics(): Capture {
 	return analyticsOn ? client : OFF;
 }
 
-const URL_PROPS = ["$current_url", "$initial_current_url", "$referrer", "$initial_referrer"];
+// A pattern, not a list: posthog-js also sends "$session_entry_url" and can add more.
+const isUrlProp = (key: string) => /(url|referrer)$/i.test(key);
 
 // Drops the query and the hash: the OpenRouter sign-in code comes back in "?code=".
 const bareUrl = (value: unknown) => {
@@ -34,7 +35,7 @@ const bareException = (entry: Record<string, unknown>) => ({ ...entry, value: un
 export function scrub(event: CaptureResult | null): CaptureResult | null {
 	if (!event) return event;
 	const props = event.properties;
-	for (const key of URL_PROPS) if (key in props) props[key] = bareUrl(props[key]);
+	for (const key of Object.keys(props)) if (isUrlProp(key)) props[key] = bareUrl(props[key]);
 	if (Array.isArray(props.$exception_list)) props.$exception_list = props.$exception_list.map(bareException);
 	delete props.$exception_message;
 	return event;
