@@ -1,5 +1,5 @@
+import { useAnalytics } from "@/lib/analytics";
 import { listingIdFromUrl, PROVIDERS } from "@lagano/providers";
-import { usePostHog } from "@posthog/react";
 import { Check, ImageOff, MapPin } from "lucide-react";
 import { useState } from "react";
 import type { DetailListing } from "@/components/detail/DetailPanel";
@@ -86,7 +86,7 @@ function SelectToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
 export function ListingCard({ card, stagger, view, own = false, late = false }: { card: DetailListing; stagger: number; view: ViewMode; own?: boolean; late?: boolean }) {
 	const [delay] = useState(stagger);
 	const panel = useSidePanel();
-	const posthog = usePostHog();
+	const posthog = useAnalytics();
 	const tagged = useTaggedListings();
 	const id = card.id ?? listingIdFromUrl(card.provider, card.url);
 	const key = taggedKey({ provider: card.provider, id });

@@ -1,4 +1,4 @@
-import { usePostHog } from "@posthog/react";
+import { useAnalytics } from "@/lib/analytics";
 import { Info } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useSidePanel } from "@/components/shell/side-panel";
@@ -113,7 +113,7 @@ const ACTION = "sell-btn inline-flex h-12 min-h-12 items-center justify-center g
 
 export function ApprovalCard({ input, onRespond }: { input: ListingArgs; onRespond: (approved: boolean) => void }) {
 	const [answered, setAnswered] = useState(false);
-	const posthog = usePostHog();
+	const posthog = useAnalytics();
 	const root = useRef<HTMLElement>(null);
 	// The dialog holds the decision, so focus moves to it when it appears.
 	useEffect(() => root.current?.focus({ preventScroll: true }), []);
