@@ -16,6 +16,10 @@ export const TITLE_WORDS = {
 		"za dijelove",
 		"dijelov\\w*",
 		"dio",
+		// A rental is priced per day.
+		"iznajmlj\\w*",
+		"najam",
+		"rent[a]?",
 	],
 	// Accessories and add-ons. A bundle word ("konzola", "komplet") keeps the listing.
 	accessory: [

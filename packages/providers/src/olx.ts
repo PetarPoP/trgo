@@ -10,6 +10,7 @@ type OlxItem = {
 	display_price: string;
 	show_price?: boolean;
 	state?: string;
+	category_id?: number;
 	city_id?: number;
 	image?: string;
 	date?: number;
@@ -21,7 +22,22 @@ type OlxCityTree = {
 
 export const olxListingUrl = (id: number | string) => `https://olx.ba/artikal/${id}`;
 
-export function mapOlxItem(item: OlxItem, cities: Map<number, string> = new Map()): Listing {
+// The search response names the categories of its results, with the sub-categories nested.
+type OlxCategoryAgg = { id: number; name: string; sub_categories?: OlxCategoryAgg[] };
+
+export function flattenOlxCategories(aggs: OlxCategoryAgg[] = []): Map<number, string> {
+	const map = new Map<number, string>();
+	const walk = (list: OlxCategoryAgg[]) => {
+		for (const c of list) {
+			map.set(c.id, c.name);
+			walk(c.sub_categories ?? []);
+		}
+	};
+	walk(aggs);
+	return map;
+}
+
+export function mapOlxItem(item: OlxItem, cities: Map<number, string> = new Map(), categories: Map<number, string> = new Map()): Listing {
 	const hasPrice = item.show_price !== false && item.price > 0;
 	return {
 		provider: "olx",
@@ -31,6 +47,7 @@ export function mapOlxItem(item: OlxItem, cities: Map<number, string> = new Map(
 		priceText: item.display_price,
 		currency: PROVIDERS.olx.currency,
 		condition: item.state === "new" || item.state === "used" ? item.state : undefined,
+		category: item.category_id === undefined ? undefined : (categories.get(item.category_id) ?? String(item.category_id)),
 		city: item.city_id === undefined ? undefined : cities.get(item.city_id),
 		imageUrl: item.image,
 		url: olxListingUrl(item.id),
@@ -147,11 +164,16 @@ export function createOlxProvider(options: ProviderOptions): Provider & ReturnTy
 		name: PROVIDERS.olx.siteName,
 		async search(query): Promise<SearchResult> {
 			const [res, cityMap] = await Promise.all([
-				getJson<{ data: OlxItem[]; meta?: { total?: number; last_page?: number } }>("/olx/search", olxSearchParams(query), query.signal),
+				getJson<{ data: OlxItem[]; meta?: { total?: number; last_page?: number }; aggregations?: { categories?: OlxCategoryAgg[] } }>(
+					"/olx/search",
+					olxSearchParams(query),
+					query.signal,
+				),
 				loadCities(),
 			]);
+			const categories = flattenOlxCategories(res.aggregations?.categories);
 			return {
-				listings: res.data.map((item) => mapOlxItem(item, cityMap)),
+				listings: res.data.map((item) => mapOlxItem(item, cityMap, categories)),
 				total: res.meta?.total ?? res.data.length,
 				hasMore: res.meta?.last_page === undefined ? undefined : (query.page ?? 1) < res.meta.last_page,
 			};

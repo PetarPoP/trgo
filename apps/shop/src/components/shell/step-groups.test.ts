@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { defaultOpenSearch, groupParts, readCount, stepCounts } from "./step-groups";
+import { defaultOpenSearch, groupParts, readCount, repeatedPriceCards, stepCounts } from "./step-groups";
 
 test("the read count uses the listings that loaded, not the listings that the model asked for", () => {
 	const input = { listings: [{}, {}, {}] };
@@ -83,4 +83,9 @@ test("the counts dedupe the listings by url", () => {
 	const done = (urls: string[]) => ({ type: "tool-search_listings", state: "output-available", output: { listings: urls.map((url) => ({ url })) } });
 	const read = { type: "tool-get_listings", input: { listings: [{}, {}] } };
 	expect(stepCounts([done(["a", "b"]), done(["b", "c"]), read])).toEqual({ searches: 2, reads: 2, listings: 3 });
+});
+
+test("a second price card with the same input is a repeat", () => {
+	const card = (query: string) => ({ type: "tool-price_check", input: { item: "RAM", query } });
+	expect([...repeatedPriceCards([card("ddr5"), text("x"), card("ddr5"), card("ddr4")])]).toEqual([2]);
 });

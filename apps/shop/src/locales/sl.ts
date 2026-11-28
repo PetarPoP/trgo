@@ -67,6 +67,7 @@ const strings: Locale["strings"] = {
 		excluded: "izključeni",
 		reject: "iskanja in neveljavni",
 		condition: "drugo stanje",
+		category: "druga kategorija",
 		price: "neveljavne cene",
 		duplicate: "dvojniki",
 		old: "starejši",

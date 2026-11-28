@@ -106,6 +106,26 @@ describe("selectComparable", () => {
 		});
 		expect(s.dropped.condition).toBe(2);
 	});
+	// Live OLX data for "rx 9070 xt": more PCs than cards would pass the title filter.
+	const gpus = Array.from({ length: 6 }, (_, i) => make(`RX 9070 XT ${i}`, 1800 + i, 1, { category: "Grafičke kartice" }));
+	const pcs = Array.from({ length: 8 }, (_, i) => make(`Gaming PC Ryzen 7 RX 9070 XT ${i}`, 4000 + i, 1, { category: "Desktop računari" }));
+	const svex = make("RX 9070 XT svex", 1900, 1, { provider: "svex" });
+	test("keeps the category that the model names", () => {
+		const s = selectComparable([...gpus, ...pcs, svex], { query: "rx 9070 xt", category: "Grafička kartica", now: NOW });
+		expect(s.dropped.category).toBe(8);
+		// A listing with no category (SVEX search has none) stays.
+		expect(s.listings.every((l) => l.price! < 2000)).toBe(true);
+	});
+	test("a share of words wins, not a count: 'Konzole' over 'Igre za PC i konzole'", () => {
+		const games = Array.from({ length: 9 }, (_, i) => make(`PS5 igra ${i}`, 50, 1, { category: "Igre za PC i konzole" }));
+		const consoles = Array.from({ length: 3 }, (_, i) => make(`PS5 ${i}`, 800, 1, { category: "Konzole" }));
+		const s = selectComparable([...games, ...consoles], { query: "ps5", category: "Konzole", now: NOW });
+		expect(s.listings.map((l) => l.price)).toEqual([800, 800, 800]);
+	});
+	test("without a category, the most common one wins", () => {
+		const s = selectComparable([...gpus, ...pcs], { query: "rx 9070 xt", now: NOW });
+		expect(s.dropped.category).toBe(6);
+	});
 });
 
 describe("fetchRecent", () => {

@@ -102,7 +102,7 @@ export function pickWindow(listings: Listing[], now: number, min = MIN_LISTINGS,
 	throw new Error("unreachable");
 }
 
-export type SelectOptions = FilterOptions & { minPrice?: number; maxPrice?: number; condition?: "new" | "used"; now?: number; days?: number };
+export type SelectOptions = FilterOptions & { minPrice?: number; maxPrice?: number; condition?: "new" | "used"; now?: number; days?: number; category?: string };
 export type Selection = {
 	fetched: number;
 	listings: Listing[];
@@ -113,13 +113,60 @@ export type Selection = {
 
 const dupKey = (l: Listing) => `${normalizeTitle(l.title)}|${l.price}`;
 
+// Word overlap of two category names, by stem: "konzola" matches "Konzole".
+// It is a share, not a count, so "Konzole" beats "Igre za PC i konzole" for "Konzole".
+const stems = (text: string) => new Set(normalizeTitle(text).split(" ").filter(Boolean).map((w) => w.slice(0, 5)));
+export function categoryScore(asked: string, name: string): number {
+	const a = stems(asked);
+	const b = stems(name);
+	const shared = [...b].filter((s) => a.has(s)).length;
+	return shared / (a.size + b.size - shared || 1);
+}
+
+// The category to keep for each provider, from the listings whose title matches.
+// A part query ("rx 9070 xt", "32gb ddr5") also matches whole computers that name the part,
+// and "ps5" matches far more games than consoles. So the model names the category it means,
+// and the best match by name wins. Without a match, the most common category wins.
+export function mainCategories(listings: Listing[], options: FilterOptions & { category?: string }): Map<string, string> {
+	const counts = new Map<string, Map<string, number>>();
+	for (const l of listings) {
+		if (l.category === undefined || rejectTitle(l.title, options)) continue;
+		const byCategory = counts.get(l.provider) ?? new Map<string, number>();
+		byCategory.set(l.category, (byCategory.get(l.category) ?? 0) + 1);
+		counts.set(l.provider, byCategory);
+	}
+	const asked = options.category;
+	const rank = ([name, n]: [string, number]) => [asked ? categoryScore(asked, name) : 0, n] as const;
+	const main = new Map<string, string>();
+	for (const [provider, byCategory] of counts) {
+		const best = [...byCategory].sort((a, b) => {
+			const [sa, na] = rank(a);
+			const [sb, nb] = rank(b);
+			return sb - sa || nb - na;
+		})[0]!;
+		main.set(provider, best[0]);
+	}
+	return main;
+}
+
+// A listing with no category, or from a provider with no main category, stays.
+function outOfCategory(l: Listing, categories: Map<string, string>): boolean {
+	const main = categories.get(l.provider);
+	return main !== undefined && l.category !== undefined && l.category !== main;
+}
+
 // The first reason to drop a listing, or null.
-function dropReason(l: Listing, options: SelectOptions): string | null {
+function dropReason(l: Listing, options: SelectOptions, categories: Map<string, string>): string | null {
 	const title = rejectTitle(l.title, options);
 	if (title) return title;
+	if (outOfCategory(l, categories)) return "category";
 	if (options.condition && l.condition !== options.condition) return "condition";
-	if (l.price === null || !(l.price >= MIN_PRICE)) return "price";
-	return l.price < (options.minPrice ?? 0) || l.price > (options.maxPrice ?? Infinity) ? "range" : null;
+	return priceReason(l.price, options);
+}
+
+function priceReason(price: number | null, options: SelectOptions): string | null {
+	if (price === null || !(price >= MIN_PRICE)) return "price";
+	return price < (options.minPrice ?? 0) || price > (options.maxPrice ?? Infinity) ? "range" : null;
 }
 
 export function selectComparable(all: Listing[], options: SelectOptions): Selection {
@@ -129,8 +176,9 @@ export function selectComparable(all: Listing[], options: SelectOptions): Select
 		if (n > 0) dropped[reason] = (dropped[reason] ?? 0) + n;
 	};
 	const seen = new Set<string>();
+	const categories = mainCategories(all, options);
 	const clean = all.filter((l) => {
-		const reason = dropReason(l, options) ?? (seen.has(dupKey(l)) ? "duplicate" : null);
+		const reason = dropReason(l, options, categories) ?? (seen.has(dupKey(l)) ? "duplicate" : null);
 		if (reason) drop(reason);
 		else seen.add(dupKey(l));
 		return !reason;

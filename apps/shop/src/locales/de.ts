@@ -65,6 +65,7 @@ const strings: Locale["strings"] = {
 		excluded: "ausgeschlossene",
 		reject: "Gesuche und ungültige",
 		condition: "anderer Zustand",
+		category: "andere Kategorie",
 		price: "ungültige Preise",
 		duplicate: "Duplikate",
 		old: "ältere",

@@ -10,6 +10,8 @@ export type Listing = {
 	priceText: string;
 	currency: Currency;
 	condition?: "new" | "used";
+	// The provider's own category name (or id when the name is unknown). Only OLX gives it in search results.
+	category?: string;
 	city?: string;
 	imageUrl?: string;
 	url: string;

@@ -11,6 +11,13 @@ export const priceCheckSchema = (ids: [ProviderId, ...ProviderId[]], unit: strin
 		item: z.string().describe("Short item name for the card, for example 'PlayStation 5'."),
 		query: z.string().describe("Search words, for example 'ps5'. Keep them short. Do not add the model words that the user did not say."),
 		providers: z.array(z.enum(ids)).min(1).optional().describe("Check only these sites. Leave it out to check all selected sites. The search words must be in the language of the site."),
+		category: z
+			.string()
+			.optional()
+			.describe(
+				"The kind of item as a marketplace category name in the language of the site, for example 'Konzole', 'Grafičke kartice', 'RAM memorija', 'Laptopi', 'Mobiteli', 'Automobili'. " +
+					"Always set it. The check keeps only that category, so a 'ps5' check does not count games and an 'rx 9070 xt' check does not count whole PCs.",
+			),
 		mustInclude: z.array(z.string()).optional().describe("Extra words that every title must have, for example 'disc'."),
 		exclude: z.array(z.string()).optional().describe("Words that no title may have, for example 'slim'."),
 		condition: z.enum(["new", "used"]).optional(),

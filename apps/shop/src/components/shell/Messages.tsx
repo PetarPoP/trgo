@@ -13,7 +13,7 @@ import type { LaganoMessage } from "@/lib/agent";
 import { getPhoto } from "@/lib/photos";
 import { strings } from "@/lib/strings";
 import { taggedKey } from "./tagged-listing";
-import { defaultOpenSearch, groupParts, isSearchType, isStepType, readCount, stepCounts } from "./step-groups";
+import { defaultOpenSearch, groupParts, isSearchType, isStepType, readCount, repeatedPriceCards, stepCounts } from "./step-groups";
 import { TaggedChip } from "./TaggedChip";
 
 type Part = LaganoMessage["parts"][number];
@@ -187,7 +187,8 @@ function AssistantMessage({
 	const lastSearch = defaultOpenSearch(message.parts);
 	// A price card is the main result, so it closes all of the searches.
 	const hasPriceCard = message.parts.some((p) => p.type === "tool-price_check");
-	const items = groupParts(message.parts);
+	const repeats = repeatedPriceCards(message.parts);
+	const items = groupParts(message.parts).filter((item) => item.kind === "steps" || !repeats.has(item.index));
 	return (
 		<div className="in flex items-start gap-3">
 			<div className="w-8 shrink-0 pt-0.5">

@@ -64,6 +64,7 @@ const strings: Locale["strings"] = {
 		excluded: "изключени",
 		reject: "търсения и невалидни",
 		condition: "друго състояние",
+		category: "друга категория",
 		price: "невалидни цени",
 		duplicate: "дубликати",
 		old: "по-стари",

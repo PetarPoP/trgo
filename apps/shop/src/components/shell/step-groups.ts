@@ -80,3 +80,16 @@ export function defaultOpenSearch(parts: StepPart[]) {
 	}
 	return -1;
 }
+
+// A model sometimes calls price_check twice with the same input in one turn. The second card adds nothing.
+export function repeatedPriceCards(parts: readonly { type: string; input?: unknown }[]): Set<number> {
+	const seen = new Set<string>();
+	const repeats = new Set<number>();
+	parts.forEach((p, i) => {
+		if (p.type !== "tool-price_check") return;
+		const key = JSON.stringify(p.input ?? null);
+		if (seen.has(key)) repeats.add(i);
+		seen.add(key);
+	});
+	return repeats;
+}
