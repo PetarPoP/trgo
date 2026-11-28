@@ -9,6 +9,7 @@ export const REQUEST = "trgo-ext:request";
 export const RESPONSE = "trgo-ext:response";
 
 export const ALLOWED_ORIGINS = [
+	"https://trgo.dev",
 	"https://trgo.omarzunic.com",
 	"https://trgo.omznc.workers.dev",
 	...(typeof __DEV_ORIGINS__ === "undefined" ? [] : __DEV_ORIGINS__),

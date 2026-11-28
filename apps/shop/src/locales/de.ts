@@ -27,7 +27,7 @@ const strings: Locale["strings"] = {
 	copyAnswer: "Antwort kopieren",
 	copyImage: "Als Bild kopieren",
 	imageCopied: "Bild kopiert",
-	imageMark: "trgo.omarzunic.com",
+	imageMark: "trgo.dev",
 	retry: "Nochmal versuchen",
 	copied: "In die Zwischenablage kopiert",
 	attachmentAlt: (n: number) => `Angehängtes Bild ${n}`,

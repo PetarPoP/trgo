@@ -76,8 +76,13 @@ function fromAllowedPage(sender: Sender): boolean {
 }
 
 // A new install opens the welcome page, where the user can allow the sites.
-api.runtime.onInstalled.addListener(({ reason }) => {
-	if (reason === "install") void api.tabs.create({ url: api.runtime.getURL("welcome.html") });
+// An update opens it only if the update added a host that the user did not allow yet (Firefox).
+api.runtime.onInstalled.addListener(async ({ reason }) => {
+	const openWelcome = () => api.tabs.create({ url: api.runtime.getURL("welcome.html") });
+	if (reason === "install") return void openWelcome();
+	if (reason !== "update") return;
+	const origins = api.runtime.getManifest().host_permissions ?? [];
+	if (!(await api.permissions.contains({ origins }))) void openWelcome();
 });
 
 // Answer with sendResponse and return true. This works in Chrome and in Firefox.

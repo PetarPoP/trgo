@@ -3,11 +3,11 @@
 set -euo pipefail
 
 PROXY_URL="https://trgo-proxy.omznc.workers.dev"
-SHOP_URL="https://trgo.omarzunic.com"
+SHOP_URL="https://trgo.dev"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 export GIT_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo dev)"
-export ALLOWED_ORIGINS="$SHOP_URL,https://trgo.omznc.workers.dev"
+export ALLOWED_ORIGINS="$SHOP_URL,https://trgo.omarzunic.com,https://trgo.omznc.workers.dev"
 export VITE_PROXY_URL="$PROXY_URL"
 
 case "${1:-}" in

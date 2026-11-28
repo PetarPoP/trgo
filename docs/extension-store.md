@@ -49,7 +49,8 @@ trgo page. The extension does nothing else with them.
   allows only paths under `/search/`. This is the one site that gets the
   cookies of the user, because the site needs them.
 
-- `https://trgo.omarzunic.com/*` and `https://trgo.omznc.workers.dev/*`:
+- `https://trgo.dev/*`, `https://trgo.omarzunic.com/*` and
+  `https://trgo.omznc.workers.dev/*`:
   the trgo pages. The content script runs only there. Firefox runs a
   content script only on hosts that the user allowed.
 

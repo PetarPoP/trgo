@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { acceptPageMessage, ALLOWED_ORIGINS, type ExtRequest, isExtRequest, REQUEST } from "../src/protocol";
 
 const page = {};
-const origin = "https://trgo.omarzunic.com";
+const origin = "https://trgo.dev";
 const data: ExtRequest = { type: REQUEST, id: "1", key: "kp", path: "/pretraga", search: "?q=a", accept: "text/html" };
 const accept = (event: { source?: unknown; origin?: string; data?: unknown }, pageOrigin = origin) =>
 	acceptPageMessage({ source: page, origin, data, ...event }, page, pageOrigin);

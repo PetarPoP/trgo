@@ -20,8 +20,8 @@ The extension reads only these sites:
 - www.kupujemprodajem.com
 - www.njuskalo.hr
 
-The extension answers only the trgo pages (trgo.omarzunic.com and
-trgo.omznc.workers.dev). No other page can use it.
+The extension answers only the trgo pages (trgo.dev, trgo.omarzunic.com
+and trgo.omznc.workers.dev). No other page can use it.
 
 ## What the trgo page does with the pages
 

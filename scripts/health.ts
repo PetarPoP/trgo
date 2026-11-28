@@ -5,7 +5,7 @@ import { createProvider, PROVIDERS, providersWith } from "../packages/providers/
 
 const PROXY_URL = process.env.PROXY_URL ?? "https://trgo-proxy.omznc.workers.dev";
 // The proxy refuses a request without an allowed Origin.
-const ORIGIN = process.env.ORIGIN ?? "https://trgo.omarzunic.com";
+const ORIGIN = process.env.ORIGIN ?? "https://trgo.dev";
 const QUERY = "iphone";
 
 const withOrigin = ((input: RequestInfo | URL, init?: RequestInit) => {

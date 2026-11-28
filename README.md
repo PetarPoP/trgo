@@ -4,7 +4,7 @@
 
 **Buy and sell on OLX.ba and SVEX.ba with a chat.**
 
-[trgo.omarzunic.com](https://trgo.omarzunic.com)
+[trgo.dev](https://trgo.dev)
 
 ![The trgo home page](docs/screenshot.png)
 

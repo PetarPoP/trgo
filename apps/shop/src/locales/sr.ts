@@ -27,7 +27,7 @@ const strings: Locale["strings"] = {
 	copyAnswer: "Kopiraj odgovor",
 	copyImage: "Kopiraj kao sliku",
 	imageCopied: "Slika kopirana",
-	imageMark: "trgo.omarzunic.com",
+	imageMark: "trgo.dev",
 	retry: "Pokušaj ponovo",
 	copied: "Kopirano",
 	attachmentAlt: (n: number) => `Priložena slika ${n}`,

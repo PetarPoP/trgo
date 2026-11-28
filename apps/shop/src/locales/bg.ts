@@ -26,7 +26,7 @@ const strings: Locale["strings"] = {
 	copyAnswer: "Копирай отговора",
 	copyImage: "Копирай като снимка",
 	imageCopied: "Снимката е копирана",
-	imageMark: "trgo.omarzunic.com",
+	imageMark: "trgo.dev",
 	retry: "Опитай отново",
 	copied: "Копирано в клипборда",
 	attachmentAlt: (n: number) => `Прикачена снимка ${n}`,
