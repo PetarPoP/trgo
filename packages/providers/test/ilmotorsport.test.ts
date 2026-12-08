@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { listingIdFromUrl } from "../src/detail";
+import { KP_RATE_LIMITED } from "../src/kp";
 import { createIlmotorsportProvider, parseIlmotorsportSearch, selectIlmotorsport } from "../src/ilmotorsport";
 
 const html = await Bun.file(new URL("./fixtures/ilmotorsport-search.html", import.meta.url)).text();
@@ -80,6 +81,7 @@ describe("ilmotorsport provider", () => {
 	});
 
 	test("maps HTTP errors", async () => {
+		await expect(make(() => new Response("no", { status: 429 })).search({ q: "x" })).rejects.toThrow(KP_RATE_LIMITED);
 		for (const status of [403, 503]) await expect(make(() => new Response("no", { status })).search({ q: "x" })).rejects.toThrow(`HTTP ${status}`);
 	});
 });

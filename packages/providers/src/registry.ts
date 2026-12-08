@@ -34,6 +34,8 @@ export type ProviderInfo = {
 	priceSampleMax?: number;
 	// True when the provider works only with the trgo browser extension.
 	needsExtension?: boolean;
+	// True when /geo must not pick the provider: the user picks it in the market menu.
+	manualMarket?: boolean;
 };
 
 export const PROVIDERS = {
@@ -182,6 +184,8 @@ export const PROVIDERS = {
 		searchLanguageName: "English",
 		// No price check: a shop sells new parts at a fixed price, and its cards have no date.
 		capabilities: { search: true, detail: false, priceCheck: false, mine: false, publish: false, edit: false },
+		// A shop for one car model is no default market for a visitor from Germany.
+		manualMarket: true,
 	},
 } as const satisfies Record<ProviderId, ProviderInfo>;
 

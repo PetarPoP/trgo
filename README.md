@@ -20,6 +20,7 @@ trgo is an AI chat for online marketplaces in the region. Tell Trgo, the mascot,
 | Slovenia | Bolha, Vinted |
 | Bulgaria | OLX.bg |
 | Austria | willhaben, Vinted |
+| Germany | IL Motorsport (MX-5 parts shop, pick it in the market menu) |
 
 ## Features
 

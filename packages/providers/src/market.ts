@@ -31,8 +31,9 @@ export const marketCountries = (table: Table): string[] => unique(idsWith(table,
 export const countryProviders = <K extends string>(table: Table<K>, country: string): K[] => idsWith(table, "search").filter((id) => table[id].country === country);
 
 // The selection for a country. An unknown country, or none, gives the default country.
+// A country with manual-market providers only is unknown here: the user picks it in the menu.
 export function marketSelection<K extends string>(table: Table<K>, country: string | null | undefined): K[] {
-	const own = country ? countryProviders(table, country) : [];
+	const own = country ? countryProviders(table, country).filter((id) => !table[id].manualMarket) : [];
 	if (own.length) return own;
 	const fallback = countryProviders(table, DEFAULT_COUNTRY);
 	return fallback.length ? fallback : idsWith(table, "search");

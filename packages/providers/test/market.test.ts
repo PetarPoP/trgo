@@ -25,6 +25,11 @@ describe("market helpers", () => {
 		for (const country of ["FR", null, undefined]) expect(marketSelection(FAKE, country)).toEqual(["olx", "svex"]);
 	});
 
+	test("/geo never picks a manual market", () => {
+		expect(marketSelection(PROVIDERS, "DE")).toEqual(["olx", "svex"]);
+		expect(countryProviders(PROVIDERS, "DE")).toEqual(["ilmotorsport"]);
+	});
+
 	test("a provider that needs the extension is a market only with it", () => {
 		// HR stays a market without it, with Vinted only.
 		expect(marketCountries(availableTable(PROVIDERS, false))).toEqual(["BA", "RS", "SI", "BG", "AT", "HR", "DE"]);

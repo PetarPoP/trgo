@@ -1,4 +1,5 @@
 import { createRequest } from "./http";
+import { KP_RATE_LIMITED } from "./kp";
 import { parseNjuskaloPrice } from "./njuskalo";
 import { htmlToText } from "./olx";
 import { PROVIDERS } from "./registry";
@@ -7,7 +8,7 @@ import type { Listing, Provider, ProviderOptions, SearchQuery, SearchResult } fr
 const SITE = PROVIDERS.ilmotorsport.site;
 // The site has no page size and no sort or price params. "p=all" gives all matches on one page, and
 // the site stops at 120 matches, so the adapter filters, sorts and pages the list itself.
-export const ILMOTORSPORT_PAGE_SIZE = 24;
+const ILMOTORSPORT_PAGE_SIZE = 24;
 const UNAVAILABLE = "Temporarily unavailable";
 
 // A card on sale holds <del>old</del> <ins>new</ins>. A card with no price is out of stock.
@@ -18,7 +19,7 @@ function cardPriceText(card: string): string {
 }
 
 // A search result is a "product clearfix" card.
-export function mapIlmotorsportCard(card: string): Listing | null {
+function mapIlmotorsportCard(card: string): Listing | null {
 	const link = /<h3><a href="([^"]+)">([\s\S]*?)<\/a><\/h3>/.exec(card);
 	const id = link && /-(\d+)$/.exec(link[1]!)?.[1];
 	if (!link || !id) return null;
@@ -76,6 +77,7 @@ export function createIlmotorsportProvider(options: ProviderOptions): Provider {
 		async search(query): Promise<SearchResult> {
 			const params = new URLSearchParams({ q: query.q, p: "all" });
 			const res = await request(`/ilmotorsport/en/s/?${params}`, query.signal ? { signal: query.signal } : undefined);
+			if (res.status === 429) throw new Error(KP_RATE_LIMITED);
 			if (!res.ok) throw new Error(`ilmotorsport search failed with HTTP ${res.status}`);
 			return selectIlmotorsport(parseIlmotorsportSearch(await res.text()), query);
 		},

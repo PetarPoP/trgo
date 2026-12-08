@@ -32,7 +32,7 @@ test("a saved choice wins and /geo is never called", async () => {
 });
 
 test("no saved choice and an unknown country give BA", async () => {
-	answer({ country: "FR" });
+	answer({ country: "DE" });
 	const m = await fresh("unknown");
 	await m.initMarket();
 	expect(calls).toBe(1);
