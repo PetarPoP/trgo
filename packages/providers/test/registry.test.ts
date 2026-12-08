@@ -16,7 +16,7 @@ const METHODS = {
 describe("provider registry", () => {
 	test("PROVIDER_IDS matches the keys of PROVIDERS", () => {
 		expect([...PROVIDER_IDS].sort() as string[]).toEqual(Object.keys(PROVIDERS).sort());
-		expect([...PROVIDER_IDS]).toEqual(["olx", "svex", "kp", "njuskalo", "bolha", "olxbg", "willhaben", "vintedhr", "vintedsi", "vintedat"]);
+		expect([...PROVIDER_IDS]).toEqual(["olx", "svex", "kp", "njuskalo", "bolha", "olxbg", "willhaben", "vintedhr", "vintedsi", "vintedat", "ilmotorsport"]);
 	});
 
 	test("each entry has its own id and the facts of its country", () => {
@@ -55,7 +55,12 @@ describe("provider registry", () => {
 
 	test("providersWith lists the ids with a capability", () => {
 		expect(providersWith("publish")).toEqual(["olx", "svex"]);
-		expect(providersWith("search")).toEqual(["olx", "svex", "kp", "njuskalo", "bolha", "olxbg", "willhaben", "vintedhr", "vintedsi", "vintedat"]);
+		expect(providersWith("search")).toEqual(["olx", "svex", "kp", "njuskalo", "bolha", "olxbg", "willhaben", "vintedhr", "vintedsi", "vintedat", "ilmotorsport"]);
+	});
+
+	test("ilmotorsport is a German shop that searches only", () => {
+		expect(PROVIDERS.ilmotorsport).toMatchObject({ id: "ilmotorsport", country: "DE", currency: "EUR", searchLanguage: "en", siteName: "ilmotorsport.de" });
+		expect(PROVIDERS.ilmotorsport.capabilities).toEqual({ search: true, detail: false, priceCheck: false, mine: false, publish: false, edit: false });
 	});
 
 	test("kp can search and check prices only", () => {

@@ -9,6 +9,7 @@ export { createBolhaProvider } from "./bolha";
 export { createOlxBgProvider } from "./olxbg";
 export { createVintedAtProvider, createVintedHrProvider, createVintedSiProvider } from "./vinted";
 export { createWillhabenProvider } from "./willhaben";
+export { createIlmotorsportProvider } from "./ilmotorsport";
 export { createNjuskaloProvider, NJUSKALO_CHECK } from "./njuskalo";
 export { createSvexProvider, svexListingUrl } from "./svex";
 export { OLX_SHIPPING_NOTE, olxDescription } from "./olx-account";

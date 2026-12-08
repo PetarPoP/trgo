@@ -1,4 +1,5 @@
 import { createBolhaProvider } from "./bolha";
+import { createIlmotorsportProvider } from "./ilmotorsport";
 import { createKpProvider } from "./kp";
 import { createNjuskaloProvider } from "./njuskalo";
 import { createOlxProvider } from "./olx";
@@ -10,7 +11,7 @@ import { createVintedAtProvider, createVintedHrProvider, createVintedSiProvider 
 import { createWillhabenProvider } from "./willhaben";
 
 // Adapter factories by id. Code that loops over providers does not name them.
-const FACTORIES = { olx: createOlxProvider, svex: createSvexProvider, kp: createKpProvider, njuskalo: createNjuskaloProvider, bolha: createBolhaProvider, olxbg: createOlxBgProvider, willhaben: createWillhabenProvider, vintedhr: createVintedHrProvider, vintedsi: createVintedSiProvider, vintedat: createVintedAtProvider } satisfies Record<ProviderId, (options: ProviderOptions) => Provider>;
+const FACTORIES = { olx: createOlxProvider, svex: createSvexProvider, kp: createKpProvider, njuskalo: createNjuskaloProvider, bolha: createBolhaProvider, olxbg: createOlxBgProvider, willhaben: createWillhabenProvider, vintedhr: createVintedHrProvider, vintedsi: createVintedSiProvider, vintedat: createVintedAtProvider, ilmotorsport: createIlmotorsportProvider } satisfies Record<ProviderId, (options: ProviderOptions) => Provider>;
 
 export const createProvider = <Id extends ProviderId>(id: Id, options: ProviderOptions): ReturnType<(typeof FACTORIES)[Id]> =>
 	FACTORIES[id](options) as ReturnType<(typeof FACTORIES)[Id]>;

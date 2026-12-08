@@ -148,7 +148,7 @@ const bs = {
 	accountFailed: "Prijava nije uspjela. Provjeri podatke.",
 	needKeySend: "Poveži OpenRouter da pošaljem poruku.",
 	// A new provider fails the typecheck until it has an entry here.
-	needPublish: { olx: "Poveži OLX da objavim oglas.", svex: "Poveži SVEX da objavim oglas.", kp: "KP ne podržava objavu oglasa.", njuskalo: "Njuškalo ne podržava objavu oglasa.", bolha: "Bolha ne podržava objavu oglasa.", olxbg: "OLX.bg ne podržava objavu oglasa.", willhaben: "willhaben ne podržava objavu oglasa.", vintedhr: "Vinted ne podržava objavu oglasa.", vintedsi: "Vinted ne podržava objavu oglasa.", vintedat: "Vinted ne podržava objavu oglasa." } satisfies Record<ProviderId, string>,
+	needPublish: { olx: "Poveži OLX da objavim oglas.", svex: "Poveži SVEX da objavim oglas.", kp: "KP ne podržava objavu oglasa.", njuskalo: "Njuškalo ne podržava objavu oglasa.", bolha: "Bolha ne podržava objavu oglasa.", olxbg: "OLX.bg ne podržava objavu oglasa.", willhaben: "willhaben ne podržava objavu oglasa.", vintedhr: "Vinted ne podržava objavu oglasa.", vintedsi: "Vinted ne podržava objavu oglasa.", vintedat: "Vinted ne podržava objavu oglasa.", ilmotorsport: "IL Motorsport ne podržava objavu oglasa." } satisfies Record<ProviderId, string>,
 	needConnect: {
 		openrouter: "Poveži OpenRouter da mogu pretraživati i odgovarati.",
 		olx: "Poveži OLX da objavljuješ i vidiš svoje oglase.",
@@ -161,6 +161,7 @@ const bs = {
 		vintedhr: "Vinted nema račun u ovoj aplikaciji.",
 		vintedsi: "Vinted nema račun u ovoj aplikaciji.",
 		vintedat: "Vinted nema račun u ovoj aplikaciji.",
+		ilmotorsport: "IL Motorsport nema račun u ovoj aplikaciji.",
 	} satisfies Record<ProviderId | "openrouter", string>,
 	needMine: "Poveži OLX ili SVEX da vidim tvoje oglase.",
 	notConnected: "Nisi povezan. Poveži račun i pokušaj ponovo.",
@@ -216,7 +217,7 @@ const bs = {
 	footerExtension: "Dodaj trgo ekstenziju",
 	freeModel: "Besplatno",
 	// Chrome has no region names in Intl for some UI languages, so the market countries have their own.
-	countries: { BA: "Bosna i Hercegovina", HR: "Hrvatska", RS: "Srbija", SI: "Slovenija", AT: "Austrija", BG: "Bugarska" } as Record<string, string>,
+	countries: { BA: "Bosna i Hercegovina", HR: "Hrvatska", RS: "Srbija", SI: "Slovenija", AT: "Austrija", BG: "Bugarska", DE: "Njemačka" } as Record<string, string>,
 };
 
 const en: typeof bs = {
@@ -364,7 +365,7 @@ const en: typeof bs = {
 	connecting: "Connecting...",
 	accountFailed: "Sign-in failed. Check your details.",
 	needKeySend: "Connect OpenRouter to send a message.",
-	needPublish: { olx: "Connect OLX to publish a listing.", svex: "Connect SVEX to publish a listing.", kp: "KP does not support publishing.", njuskalo: "Njuškalo does not support publishing.", bolha: "Bolha does not support publishing.", olxbg: "OLX.bg does not support publishing.", willhaben: "willhaben does not support publishing.", vintedhr: "Vinted does not support publishing.", vintedsi: "Vinted does not support publishing.", vintedat: "Vinted does not support publishing." },
+	needPublish: { olx: "Connect OLX to publish a listing.", svex: "Connect SVEX to publish a listing.", kp: "KP does not support publishing.", njuskalo: "Njuškalo does not support publishing.", bolha: "Bolha does not support publishing.", olxbg: "OLX.bg does not support publishing.", willhaben: "willhaben does not support publishing.", vintedhr: "Vinted does not support publishing.", vintedsi: "Vinted does not support publishing.", vintedat: "Vinted does not support publishing.", ilmotorsport: "IL Motorsport does not support publishing." },
 	needConnect: {
 		openrouter: "Connect OpenRouter so I can search and answer.",
 		olx: "Connect OLX to publish and see your listings.",
@@ -377,6 +378,7 @@ const en: typeof bs = {
 		vintedhr: "Vinted has no account in this app.",
 		vintedsi: "Vinted has no account in this app.",
 		vintedat: "Vinted has no account in this app.",
+		ilmotorsport: "IL Motorsport has no account in this app.",
 	},
 	needMine: "Connect OLX or SVEX so I can see your listings.",
 	notConnected: "You are not connected. Connect an account and try again.",
@@ -431,7 +433,7 @@ const en: typeof bs = {
 	readListings: "Listing details",
 	footerExtension: "Add the trgo extension",
 	freeModel: "Free",
-	countries: { BA: "Bosnia and Herzegovina", HR: "Croatia", RS: "Serbia", SI: "Slovenia", AT: "Austria", BG: "Bulgaria" },
+	countries: { BA: "Bosnia and Herzegovina", HR: "Croatia", RS: "Serbia", SI: "Slovenia", AT: "Austria", BG: "Bulgaria", DE: "Germany" },
 };
 
 export type Strings = typeof bs;

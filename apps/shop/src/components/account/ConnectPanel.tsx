@@ -42,6 +42,10 @@ const LOGIN: Record<ProviderId, (username: string, password: string) => Promise<
 	vintedhr: noVintedAccount,
 	vintedsi: noVintedAccount,
 	vintedat: noVintedAccount,
+	// IL Motorsport is a shop. It is search-only too.
+	ilmotorsport: async () => {
+		throw new Error("IL Motorsport has no account.");
+	},
 };
 const SPIN = "animate-spin";
 const CARD = "rounded-[24px] p-5";

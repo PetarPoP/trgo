@@ -6,7 +6,7 @@
 // See docs/adding-a-provider.md.
 import type { Currency } from "./rates";
 
-export const PROVIDER_IDS = ["olx", "svex", "kp", "njuskalo", "bolha", "olxbg", "willhaben", "vintedhr", "vintedsi", "vintedat"] as const;
+export const PROVIDER_IDS = ["olx", "svex", "kp", "njuskalo", "bolha", "olxbg", "willhaben", "vintedhr", "vintedsi", "vintedat", "ilmotorsport"] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 
 // `detail` is true when getListing works. Without it the UI shows the card data and a link.
@@ -167,6 +167,20 @@ export const PROVIDERS = {
 		currencyLabel: "EUR",
 		searchLanguage: "de",
 		searchLanguageName: "German",
+		capabilities: { search: true, detail: false, priceCheck: false, mine: false, publish: false, edit: false },
+	},
+	ilmotorsport: {
+		id: "ilmotorsport",
+		name: "IL Motorsport",
+		siteName: "ilmotorsport.de",
+		site: "https://www.ilmotorsport.de",
+		country: "DE",
+		currency: "EUR",
+		currencyLabel: "EUR",
+		// The shop has an English catalog: the search uses /en/.
+		searchLanguage: "en",
+		searchLanguageName: "English",
+		// No price check: a shop sells new parts at a fixed price, and its cards have no date.
 		capabilities: { search: true, detail: false, priceCheck: false, mine: false, publish: false, edit: false },
 	},
 } as const satisfies Record<ProviderId, ProviderInfo>;

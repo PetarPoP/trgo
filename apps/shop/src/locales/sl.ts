@@ -148,7 +148,7 @@ const strings: Locale["strings"] = {
 	connecting: "Povezujem...",
 	accountFailed: "Prijava ni uspela. Preveri podatke.",
 	needKeySend: "Poveži OpenRouter, da pošljem sporočilo.",
-	needPublish: { olx: "Poveži OLX, da objavim oglas.", svex: "Poveži SVEX, da objavim oglas.", kp: "KP ne podpira objave oglasov.", njuskalo: "Njuškalo ne podpira objave oglasov.", bolha: "Bolha ne podpira objave oglasov.", olxbg: "OLX.bg ne podpira objave oglasov.", willhaben: "willhaben ne podpira objave oglasov.", vintedhr: "Vinted ne podpira objave oglasov.", vintedsi: "Vinted ne podpira objave oglasov.", vintedat: "Vinted ne podpira objave oglasov." },
+	needPublish: { olx: "Poveži OLX, da objavim oglas.", svex: "Poveži SVEX, da objavim oglas.", kp: "KP ne podpira objave oglasov.", njuskalo: "Njuškalo ne podpira objave oglasov.", bolha: "Bolha ne podpira objave oglasov.", olxbg: "OLX.bg ne podpira objave oglasov.", willhaben: "willhaben ne podpira objave oglasov.", vintedhr: "Vinted ne podpira objave oglasov.", vintedsi: "Vinted ne podpira objave oglasov.", vintedat: "Vinted ne podpira objave oglasov.", ilmotorsport: "IL Motorsport ne podpira objave oglasov." },
 	needConnect: {
 		openrouter: "Poveži OpenRouter, da lahko iščem in odgovarjam.",
 		olx: "Poveži OLX, da objavljaš in vidiš svoje oglase.",
@@ -161,6 +161,7 @@ const strings: Locale["strings"] = {
 		vintedhr: "Vinted v tej aplikaciji nima računa.",
 		vintedsi: "Vinted v tej aplikaciji nima računa.",
 		vintedat: "Vinted v tej aplikaciji nima računa.",
+		ilmotorsport: "IL Motorsport v tej aplikaciji nima računa.",
 	},
 	needMine: "Poveži OLX ali SVEX, da vidim tvoje oglase.",
 	notConnected: "Nisi povezan. Poveži račun in poskusi znova.",
@@ -215,7 +216,7 @@ const strings: Locale["strings"] = {
 	readListings: "Opisi oglasov",
 	footerExtension: "Dodaj razširitev trgo",
 	freeModel: "Brezplačno",
-	countries: { BA: "Bosna in Hercegovina", HR: "Hrvaška", RS: "Srbija", SI: "Slovenija", AT: "Avstrija", BG: "Bolgarija" },
+	countries: { BA: "Bosna in Hercegovina", HR: "Hrvaška", RS: "Srbija", SI: "Slovenija", AT: "Avstrija", BG: "Bolgarija", DE: "Nemčija" },
 };
 
 const sell: Locale["sell"] = {

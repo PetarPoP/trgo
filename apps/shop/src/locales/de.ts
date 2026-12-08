@@ -146,7 +146,7 @@ const strings: Locale["strings"] = {
 	connecting: "Ich verbinde...",
 	accountFailed: "Anmeldung fehlgeschlagen. Prüfe deine Daten.",
 	needKeySend: "Verbinde OpenRouter, um eine Nachricht zu senden.",
-	needPublish: { olx: "Verbinde OLX, um eine Anzeige zu veröffentlichen.", svex: "Verbinde SVEX, um eine Anzeige zu veröffentlichen.", kp: "KP unterstützt keine Veröffentlichung.", njuskalo: "Njuškalo unterstützt keine Veröffentlichung.", bolha: "Bolha unterstützt keine Veröffentlichung.", olxbg: "OLX.bg unterstützt keine Veröffentlichung.", willhaben: "willhaben unterstützt keine Veröffentlichung.", vintedhr: "Vinted unterstützt keine Veröffentlichung.", vintedsi: "Vinted unterstützt keine Veröffentlichung.", vintedat: "Vinted unterstützt keine Veröffentlichung." },
+	needPublish: { olx: "Verbinde OLX, um eine Anzeige zu veröffentlichen.", svex: "Verbinde SVEX, um eine Anzeige zu veröffentlichen.", kp: "KP unterstützt keine Veröffentlichung.", njuskalo: "Njuškalo unterstützt keine Veröffentlichung.", bolha: "Bolha unterstützt keine Veröffentlichung.", olxbg: "OLX.bg unterstützt keine Veröffentlichung.", willhaben: "willhaben unterstützt keine Veröffentlichung.", vintedhr: "Vinted unterstützt keine Veröffentlichung.", vintedsi: "Vinted unterstützt keine Veröffentlichung.", vintedat: "Vinted unterstützt keine Veröffentlichung.", ilmotorsport: "IL Motorsport unterstützt keine Veröffentlichung." },
 	needConnect: {
 		openrouter: "Verbinde OpenRouter, damit ich suchen und antworten kann.",
 		olx: "Verbinde OLX, um Anzeigen zu veröffentlichen und deine Anzeigen zu sehen.",
@@ -159,6 +159,7 @@ const strings: Locale["strings"] = {
 		vintedhr: "Vinted hat in dieser App kein Konto.",
 		vintedsi: "Vinted hat in dieser App kein Konto.",
 		vintedat: "Vinted hat in dieser App kein Konto.",
+		ilmotorsport: "IL Motorsport hat in dieser App kein Konto.",
 	},
 	needMine: "Verbinde OLX oder SVEX, damit ich deine Anzeigen sehen kann.",
 	notConnected: "Du bist nicht verbunden. Verbinde ein Konto und versuch es nochmal.",
@@ -213,7 +214,7 @@ const strings: Locale["strings"] = {
 	readListings: "Anzeigentexte",
 	footerExtension: "trgo-Erweiterung hinzufügen",
 	freeModel: "Gratis",
-	countries: { BA: "Bosnien und Herzegowina", HR: "Kroatien", RS: "Serbien", SI: "Slowenien", AT: "Österreich", BG: "Bulgarien" },
+	countries: { BA: "Bosnien und Herzegowina", HR: "Kroatien", RS: "Serbien", SI: "Slowenien", AT: "Österreich", BG: "Bulgarien", DE: "Deutschland" },
 };
 
 const sell: Locale["sell"] = {

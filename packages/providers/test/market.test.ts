@@ -12,21 +12,22 @@ const FAKE: Table = {
 
 describe("market helpers", () => {
 	test("countries and providers by country", () => {
-		expect(marketCountries(PROVIDERS)).toEqual(["BA", "RS", "HR", "SI", "BG", "AT"]);
+		expect(marketCountries(PROVIDERS)).toEqual(["BA", "RS", "HR", "SI", "BG", "AT", "DE"]);
 		expect(countryProviders(PROVIDERS, "RS")).toEqual(["kp"]);
-		expect(marketCountries(FAKE)).toEqual(["BA", "RS", "SI", "BG", "AT", "HR"]);
+		expect(countryProviders(PROVIDERS, "DE")).toEqual(["ilmotorsport"]);
+		expect(marketCountries(FAKE)).toEqual(["BA", "RS", "SI", "BG", "AT", "DE", "HR"]);
 		expect(countryProviders(FAKE, "HR")).toEqual(["fakehr"]);
 		expect(countryProviders(FAKE, "BA")).toEqual(["olx", "svex"]);
 	});
 
 	test("an unknown country or none gives BA", () => {
 		expect(marketSelection(FAKE, "HR")).toEqual(["fakehr"]);
-		for (const country of ["DE", null, undefined]) expect(marketSelection(FAKE, country)).toEqual(["olx", "svex"]);
+		for (const country of ["FR", null, undefined]) expect(marketSelection(FAKE, country)).toEqual(["olx", "svex"]);
 	});
 
 	test("a provider that needs the extension is a market only with it", () => {
 		// HR stays a market without it, with Vinted only.
-		expect(marketCountries(availableTable(PROVIDERS, false))).toEqual(["BA", "RS", "SI", "BG", "AT", "HR"]);
+		expect(marketCountries(availableTable(PROVIDERS, false))).toEqual(["BA", "RS", "SI", "BG", "AT", "HR", "DE"]);
 		expect(marketSelection(availableTable(PROVIDERS, false), "HR")).toEqual(["vintedhr"]);
 		expect(marketSelection(availableTable(PROVIDERS, true), "HR")).toEqual(["njuskalo", "vintedhr"]);
 		expect(parseSelection(availableTable(PROVIDERS, false), ["njuskalo", "kp"])).toEqual(["kp"]);
